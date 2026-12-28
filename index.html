@@ -1,0 +1,1086 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Future Arena 3.8 AIM FIXED</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b16;color:#eafaff;font-family:Arial,sans-serif;overflow:hidden}
+button{cursor:pointer;color:#eaffff;background:#10283a;border:1px solid #16d9ef;border-radius:8px;padding:10px 15px;font-weight:bold}
+button:active{background:#087f99}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#12334c,#050b16 70%);z-index:5;overflow:auto}
+h1{color:#21eaff;text-shadow:0 0 20px #00cfff;letter-spacing:5px;margin:10px}
+.subtitle{color:#91c9dc;margin-bottom:20px}
+.heroes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:700px}
+.hero{width:145px;padding:14px;background:#0c1c2d;border:1px solid #24516a;border-radius:12px;text-align:center;cursor:pointer}
+.hero.selected{border:2px solid #00eaff;box-shadow:0 0 18px #00bfff}
+.hero strong{display:block;margin:8px}
+.hero small{color:#9bb8c9}
+#start{margin-top:24px;background:#00a9c9;color:#00131b;padding:14px 45px;font-size:18px}
+#soundMenu{margin-top:12px}
+#gameArea{display:none;position:absolute;inset:0;align-items:center;justify-content:center}
+#game{width:min(100vw,960px);height:auto;max-height:100vh;background:#081522;border:1px solid #1bd9ef;box-shadow:0 0 25px #006b88}
+#topbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(94vw,950px);display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:#071827dd;border:1px solid #1b829d;border-radius:8px;padding:7px 10px;font-size:12px}
+.bar{width:110px;height:8px;background:#263849;border-radius:10px;margin-top:5px;overflow:hidden}
+.fill{height:100%;width:100%;background:#22e6a2}
+#energyFill{background:#16dfff}
+#weaponPanel{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.weaponBtn{min-width:75px;padding:7px 5px;font-size:11px;background:#071827ef}
+.weaponBtn.active{border:2px solid #ffe66d;background:#25445a;box-shadow:0 0 12px #ffe66d}
+#mobile{display:none;position:absolute;bottom:85px;left:15px;right:15px;justify-content:space-between;pointer-events:none}
+#stickArea{width:115px;height:115px;border-radius:50%;border:2px solid #37dffb66;background:#0c385566;position:relative;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:45px;height:45px;left:33px;top:33px;border-radius:50%;background:#22dfff99;border:2px solid #8df5ff}
+.mobileActions{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.mobileActions button{width:65px;height:65px;border-radius:50%;background:#12384dcc}
+#attackBtn{border-color:#ffdc55}
+#abilityBtn{border-color:#c18aff}
+#soundGame{position:absolute;right:10px;top:10px;pointer-events:auto}
+#result{display:none;position:absolute;inset:0;background:#020914dd;align-items:center;justify-content:center;flex-direction:column;z-index:4}
+#result h2{font-size:38px;color:#ffe66d;text-shadow:0 0 20px #ffb700}
+@media(max-width:700px){
+ #mobile{display:flex}
+ #topbar{top:5px}
+ .panel{font-size:10px;padding:5px}
+ .bar{width:75px}
+ #weaponPanel{bottom:5px;gap:3px}
+ .weaponBtn{min-width:58px;font-size:9px;padding:6px 2px}
+ #soundGame{top:65px}
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+ <h1>FUTURE ARENA</h1>
+ <div class="subtitle">NEON CITY · CORE DISTRICT · VERSION 3.8 AIM FIXED</div>
+ <p>Qahramoningni tanla:</p>
+ <div class="heroes">
+  <div class="hero selected" data-hero="QUVVAT">
+   <strong style="color:#20eaff">QUVVAT</strong>
+   <small>PLASMA BLASTER<br>Power Pulse</small>
+  </div>
+  <div class="hero" data-hero="PHANTOM">
+   <strong style="color:#c17cff">PHANTOM</strong>
+   <small>ENERGY DASH<br>Tezkor harakat</small>
+  </div>
+  <div class="hero" data-hero="TITAN">
+   <strong style="color:#ffad42">TITAN</strong>
+   <small>ENERGY GUARD<br>Himoya qalqoni</small>
+  </div>
+  <div class="hero" data-hero="NOVA">
+   <strong style="color:#57ff9b">NOVA</strong>
+   <small>ENEMY SCAN<br>Radar to‘lqini</small>
+  </div>
+ </div>
+ <button id="start">BATTLE</button>
+ <button id="soundMenu">SOUND: ON</button>
+</div>
+
+<div id="gameArea">
+ <canvas id="game" width="960" height="600"></canvas>
+
+ <div id="topbar">
+  <div class="panel">
+   <div id="hpText">HP 100</div>
+   <div class="bar"><div class="fill" id="hpFill"></div></div>
+   <div id="energyText">ENERGY 100</div>
+   <div class="bar"><div class="fill" id="energyFill"></div></div>
+  </div>
+  <div class="panel" id="stats">ELIMINATIONS: 0<br>BOTS: 5</div>
+  <div class="panel" id="weaponInfo">PLASMA RIFLE</div>
+ </div>
+
+ <button id="soundGame">SOUND ON</button>
+
+ <div id="weaponPanel">
+  <button class="weaponBtn active" data-weapon="0">1 PLASMA</button>
+  <button class="weaponBtn" data-weapon="1">2 LASER</button>
+  <button class="weaponBtn" data-weapon="2">3 SHOTGUN</button>
+  <button class="weaponBtn" data-weapon="3">4 CANNON</button>
+ </div>
+
+ <div id="mobile">
+  <div id="stickArea"><div id="stick"></div></div>
+  <div class="mobileActions">
+   <button id="abilityBtn">Q<br>SKILL</button>
+   <button id="attackBtn">FIRE</button>
+  </div>
+ </div>
+
+ <div id="result">
+  <h2 id="resultTitle">VICTORY</h2>
+  <p id="resultText"></p>
+  <button onclick="restartGame()">PLAY AGAIN</button>
+  <button onclick="backMenu()" style="margin-top:10px">MAIN MENU</button>
+ </div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=canvas.width,H=canvas.height;
+const WORLD_W=1800,WORLD_H=1200;
+
+const heroData={
+ QUVVAT:{color:"#20dfff",dark:"#087caa"},
+ PHANTOM:{color:"#c17cff",dark:"#7036b5"},
+ TITAN:{color:"#ffad42",dark:"#a85c1c"},
+ NOVA:{color:"#57ff9b",dark:"#168c59"}
+};
+
+const weapons=[
+ {name:"PLASMA RIFLE",damage:26,speed:10,cost:5,cool:280,range:380,color:"#20eaff",radius:6},
+ {name:"LASER GUN",damage:14,speed:15,cost:3,cool:130,range:420,color:"#ff4bce",radius:4},
+ {name:"SHOTGUN",damage:10,speed:9,cost:9,cool:650,range:220,color:"#ffe36b",radius:5,spread:true},
+ {name:"ENERGY CANNON",damage:45,speed:7,cost:14,cool:850,range:350,color:"#ff873b",radius:10,splash:65}
+];
+
+let selectedHero="QUVVAT",selectedWeapon=0;
+let player={},bots=[],bullets=[],enemyShots=[],effects=[],particles=[],stations=[],buildings=[];
+let keys={},camera={x:0,y:0};
+let running=false,gameOver=false,score=0,time=0,lastAttack=0,lastSkill=0;
+let soundEnabled=true,audio=null;
+let joystick={x:0,y:0,active:false};
+let countdown=0,texts=[];
+
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function initAudio(){
+ if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended")audio.resume();
+}
+
+function playSound(type){
+ if(!soundEnabled)return;
+ try{
+  initAudio();
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.connect(g);g.connect(audio.destination);
+  let f=type==="shot"?240:type==="laser"?650:type==="hit"?110:type==="skill"?420:type==="win"?800:150;
+  o.frequency.setValueAtTime(f,audio.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(50,f*.45),audio.currentTime+.12);
+  g.gain.setValueAtTime(.045,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.14);
+  o.start();o.stop(audio.currentTime+.15);
+ }catch(e){}
+}
+
+function toggleSound(){
+ soundEnabled=!soundEnabled;
+ document.getElementById("soundMenu").textContent="SOUND: "+(soundEnabled?"ON":"OFF");
+ document.getElementById("soundGame").textContent="SOUND "+(soundEnabled?"ON":"OFF");
+}
+
+document.getElementById("soundMenu").onclick=toggleSound;
+document.getElementById("soundGame").onclick=toggleSound;
+
+document.querySelectorAll(".hero").forEach(el=>{
+ el.onclick=()=>{
+  document.querySelectorAll(".hero").forEach(x=>x.classList.remove("selected"));
+  el.classList.add("selected");
+  selectedHero=el.dataset.hero;
+ };
+});
+
+document.querySelectorAll(".weaponBtn").forEach(el=>{
+ el.onclick=()=>selectWeapon(Number(el.dataset.weapon));
+});
+
+function selectWeapon(n){
+ selectedWeapon=clamp(n,0,3);
+ document.querySelectorAll(".weaponBtn").forEach((b,i)=>b.classList.toggle("active",i===selectedWeapon));
+ document.getElementById("weaponInfo").textContent=weapons[selectedWeapon].name;
+ playSound("select");
+}
+
+document.getElementById("start").onclick=()=>{
+ initAudio();
+ document.getElementById("menu").style.display="none";
+ document.getElementById("gameArea").style.display="flex";
+ startGame();
+};
+
+/* NEON CITY: 13 ta bino va 6 ta stansiya */
+function makeWorld(){
+ buildings=[
+  {x:230,y:145,w:170,h:130},
+  {x:610,y:145,w:155,h:145},
+  {x:1080,y:145,w:170,h:130},
+  {x:1450,y:170,w:150,h:140},
+  {x:170,y:465,w:165,h:150},
+  {x:520,y:450,w:155,h:125},
+  {x:1120,y:455,w:155,h:135},
+  {x:1480,y:475,w:160,h:150},
+  {x:230,y:850,w:170,h:135},
+  {x:620,y:900,w:150,h:125},
+  {x:1080,y:850,w:170,h:140},
+  {x:1450,y:870,w:160,h:130},
+  {x:820,y:180,w:130,h:110}
+ ];
+
+ stations=[
+  {x:450,y:360,r:35},
+  {x:900,y:340,r:35},
+  {x:1350,y:370,r:35},
+  {x:450,y:760,r:35},
+  {x:900,y:950,r:35},
+  {x:1350,y:760,r:35}
+ ];
+}
+
+function startGame(){
+ score=0;time=0;gameOver=false;running=true;countdown=150;
+ bullets=[];enemyShots=[];effects=[];particles=[];texts=[];
+ makeWorld();
+
+ player={
+  x:900,y:600,hp:100,energy:100,speed:3.2,
+  angle:0,aimAngle:0,r:17,inv:0,walk:0
+ };
+
+ bots=[];
+ for(let i=0;i<5;i++){
+  let p,tries=0;
+  do{
+   p={x:rand(60,WORLD_W-60),y:rand(60,WORLD_H-60)};
+   tries++;
+  }while((dist(p,player)<300||insideBuilding(p.x,p.y,22))&&tries<300);
+
+  bots.push({
+   x:p.x,y:p.y,hp:100,maxHp:100,r:16,
+   speed:rand(1.15,1.65),angle:0,
+   shoot:rand(0,100),flash:0,walk:0
+  });
+ }
+
+ selectWeapon(0);
+ requestAnimationFrame(loop);
+}
+
+function restartGame(){
+ document.getElementById("result").style.display="none";
+ startGame();
+}
+
+function backMenu(){
+ running=false;
+ document.getElementById("result").style.display="none";
+ document.getElementById("gameArea").style.display="none";
+ document.getElementById("menu").style.display="flex";
+}
+
+function insideBuilding(x,y,r){
+ return buildings.some(b=>
+  x+r>b.x&&x-r<b.x+b.w&&
+  y+r>b.y&&y-r<b.y+b.h
+ );
+}
+
+function moveEntity(e,dx,dy){
+ let nx=clamp(e.x+dx,20,WORLD_W-20);
+ if(!insideBuilding(nx,e.y,e.r))e.x=nx;
+
+ let ny=clamp(e.y+dy,20,WORLD_H-20);
+ if(!insideBuilding(e.x,ny,e.r))e.y=ny;
+}
+
+/* O'qning butun yo'lini tekshiradi */
+function lineHitsBuilding(x1,y1,x2,y2){
+ let length=Math.hypot(x2-x1,y2-y1);
+ let steps=Math.max(1,Math.ceil(length/7));
+ for(let i=0;i<=steps;i++){
+  let t=i/steps;
+  let x=x1+(x2-x1)*t;
+  let y=y1+(y2-y1)*t;
+  if(insideBuilding(x,y,2))return true;
+ }
+ return false;
+}
+
+/* Botlar bir-biriga kirib ketmaydi */
+function separateEntities(){
+ for(let i=0;i<bots.length;i++){
+  let a=bots[i];
+  if(a.hp<=0)continue;
+
+  for(let j=i+1;j<bots.length;j++){
+   let b=bots[j];
+   if(b.hp<=0)continue;
+   let dx=b.x-a.x,dy=b.y-a.y;
+   let d=Math.hypot(dx,dy);
+   let min=a.r+b.r+2;
+
+   if(d>0&&d<min){
+    let push=(min-d)/2;
+    let nx=dx/d,ny=dy/d;
+    moveEntity(a,-nx*push,-ny*push);
+    moveEntity(b,nx*push,ny*push);
+   }
+  }
+
+  let dx=a.x-player.x,dy=a.y-player.y;
+  let d=Math.hypot(dx,dy);
+  let min=a.r+player.r+2;
+  if(d>0&&d<min){
+   moveEntity(a,(dx/d)*(min-d),(dy/d)*(min-d));
+  }
+ }
+}
+
+function nearestEnemy(){
+ let best=null,bd=Infinity;
+ bots.forEach(b=>{
+  if(b.hp<=0)return;
+  let d=dist(player,b);
+  if(d<bd&&d<=weapons[selectedWeapon].range){
+   best=b;bd=d;
+  }
+ });
+ return best;
+}
+
+/* AIM FIX: qahramon dushmanga qaraydi */
+function updatePlayerAim(){
+ let target=nearestEnemy();
+
+ if(target){
+  player.aimAngle=Math.atan2(
+   target.y-player.y,
+   target.x-player.x
+  );
+  player.angle=player.aimAngle;
+  return true;
+ }
+ return false;
+}
+
+/* O'q qurol uchidan va nishon tomonga chiqadi */
+function attack(){
+ if(!running||gameOver||countdown>0)return;
+
+ const w=weapons[selectedWeapon];
+ const now=performance.now();
+
+ if(now-lastAttack<w.cool||player.energy<w.cost)return;
+
+ let target=nearestEnemy();
+ if(!target)return;
+
+ lastAttack=now;
+ player.energy-=w.cost;
+
+ player.aimAngle=Math.atan2(
+  target.y-player.y,
+  target.x-player.x
+ );
+ player.angle=player.aimAngle;
+
+ let count=w.spread?5:1;
+
+ for(let i=0;i<count;i++){
+  let spread=w.spread?(i-2)*.16:0;
+  let a=player.aimAngle+spread;
+
+  let muzzleX=player.x+Math.cos(a)*38;
+  let muzzleY=player.y+Math.sin(a)*38;
+
+  bullets.push({
+   x:muzzleX,y:muzzleY,
+   vx:Math.cos(a)*w.speed,
+   vy:Math.sin(a)*w.speed,
+   damage:w.damage,color:w.color,
+   r:w.radius,life:w.range/w.speed,
+   splash:w.splash||0,weapon:w.name
+  });
+ }
+
+ playSound(selectedWeapon===1?"laser":"shot");
+}
+
+function skill(){
+ if(!running||gameOver||countdown>0)return;
+ if(performance.now()-lastSkill<1200||player.energy<30)return;
+
+ lastSkill=performance.now();
+ player.energy-=30;
+
+ let c=heroData[selectedHero].color;
+
+ if(selectedHero==="QUVVAT"){
+  bots.forEach(b=>{
+   if(b.hp>0&&dist(player,b)<175)damageBot(b,32);
+  });
+  effects.push({x:player.x,y:player.y,r:5,max:175,color:c});
+
+ }else if(selectedHero==="PHANTOM"){
+  let dx=Math.cos(player.aimAngle)*130;
+  let dy=Math.sin(player.aimAngle)*130;
+  moveEntity(player,dx,dy);
+  effects.push({x:player.x,y:player.y,r:8,max:80,color:c});
+
+ }else if(selectedHero==="TITAN"){
+  player.inv=100;
+  effects.push({x:player.x,y:player.y,r:10,max:95,color:c});
+
+ }else{
+  bots.forEach(b=>{
+   if(b.hp>0)effects.push({x:b.x,y:b.y,r:5,max:35,color:c});
+  });
+ }
+
+ playSound("skill");
+}
+
+function damageBot(b,amount){
+ if(b.hp<=0)return;
+
+ b.hp-=amount;
+ b.flash=8;
+
+ effects.push({x:b.x,y:b.y,r:4,max:25,color:"#ff5577"});
+ floatingText(b.x,b.y-20,"-"+Math.round(amount),"#fff");
+
+ if(b.hp<=0){
+  b.hp=0;
+  score++;
+  playSound("hit");
+ }
+}
+
+function floatingText(x,y,t,c){
+ texts.push({x,y,text:t,color:c,life:45});
+}
+
+/* Bot bino oldida qolsa, yon tomonga yo'l qidiradi */
+function botMove(b,dx,dy){
+ let oldX=b.x,oldY=b.y;
+ moveEntity(b,dx,dy);
+
+ let moved=Math.hypot(b.x-oldX,b.y-oldY);
+
+ if(moved<.2){
+  let a=Math.atan2(dy,dx);
+  let directions=[Math.PI/2,-Math.PI/2,Math.PI,0];
+
+  for(let turn of directions){
+   let angle=a+turn;
+   let tx=Math.cos(angle)*b.speed*2.4;
+   let ty=Math.sin(angle)*b.speed*2.4;
+   let ox=b.x,oy=b.y;
+   moveEntity(b,tx,ty);
+   if(Math.hypot(b.x-ox,b.y-oy)>.5)break;
+  }
+ }
+}
+
+function update(){
+ if(!running||gameOver)return;
+
+ time++;
+
+ if(countdown>0){
+  countdown--;
+  return;
+ }
+
+ if(player.inv>0)player.inv--;
+ player.energy=clamp(player.energy+.045,0,100);
+
+ let dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0);
+ let dy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
+
+ dx+=joystick.x;
+ dy+=joystick.y;
+
+ let mag=Math.hypot(dx,dy);
+ if(mag>1){dx/=mag;dy/=mag}
+
+ moveEntity(player,dx*player.speed,dy*player.speed);
+
+ if(mag>.1)player.walk+=.22;
+
+ /* Nishonga qarash va yurish yo'nalishini ajratish */
+ let hasTarget=updatePlayerAim();
+
+ if(!hasTarget&&mag>.1){
+  player.aimAngle=Math.atan2(dy,dx);
+  player.angle=player.aimAngle;
+ }
+
+ /* Bot AI */
+ bots.forEach(b=>{
+  if(b.hp<=0)return;
+
+  let d=dist(b,player);
+  let a=Math.atan2(player.y-b.y,player.x-b.x);
+  b.angle=a;
+
+  let mx=0,my=0;
+
+  if(d>210){
+   mx=Math.cos(a)*b.speed;
+   my=Math.sin(a)*b.speed;
+  }else if(d<115){
+   mx=-Math.cos(a)*b.speed*.65;
+   my=-Math.sin(a)*b.speed*.65;
+  }else if(Math.random()<.035){
+   let side=a+(Math.random()>.5?Math.PI/2:-Math.PI/2);
+   mx=Math.cos(side)*b.speed;
+   my=Math.sin(side)*b.speed;
+  }
+
+  if(Math.abs(mx)+Math.abs(my)>.1)b.walk+=.18;
+  botMove(b,mx,my);
+
+  b.shoot++;
+
+  if(d<390&&b.shoot>95+Math.random()*35){
+   b.shoot=0;
+
+   let ang=Math.atan2(player.y-b.y,player.x-b.x);
+   let tx=b.x+Math.cos(ang)*30;
+   let ty=b.y+Math.sin(ang)*30;
+
+   if(!lineHitsBuilding(b.x,b.y,player.x,player.y)){
+    enemyShots.push({
+     x:tx,y:ty,
+     vx:Math.cos(ang)*5,
+     vy:Math.sin(ang)*5,
+     life:85
+    });
+   }
+  }
+
+  if(d<35&&time%30===0&&player.inv<=0)player.hp-=5;
+  if(b.flash>0)b.flash--;
+ });
+
+ separateEntities();
+
+ /* Player o'qlari */
+ bullets.forEach(b=>{
+  let oldX=b.x,oldY=b.y;
+  b.x+=b.vx;
+  b.y+=b.vy;
+  b.life--;
+
+  if(lineHitsBuilding(oldX,oldY,b.x,b.y))b.life=0;
+
+  bots.forEach(e=>{
+   if(e.hp>0&&dist(b,e)<b.r+e.r&&b.life>0){
+    if(b.splash){
+     bots.forEach(other=>{
+      if(other.hp>0&&dist(b,other)<b.splash){
+       damageBot(other,b.damage*(other===e?1:.55));
+      }
+     });
+    }else{
+     damageBot(e,b.damage);
+    }
+    b.life=0;
+   }
+  });
+ });
+
+ bullets=bullets.filter(b=>b.life>0);
+
+ /* Bot o'qlari */
+ enemyShots.forEach(b=>{
+  let oldX=b.x,oldY=b.y;
+  b.x+=b.vx;
+  b.y+=b.vy;
+  b.life--;
+
+  if(lineHitsBuilding(oldX,oldY,b.x,b.y))b.life=0;
+
+  if(dist(b,player)<player.r+5&&b.life>0){
+   if(player.inv<=0)player.hp-=7;
+   b.life=0;
+   playSound("hit");
+  }
+ });
+
+ enemyShots=enemyShots.filter(b=>b.life>0);
+
+ /* Energiya stansiyalari */
+ stations.forEach(s=>{
+  if(dist(player,s)<s.r+18){
+   player.energy=clamp(player.energy+.18,0,100);
+   player.hp=clamp(player.hp+.025,0,100);
+  }
+ });
+
+ effects.forEach(e=>e.r+=2);
+ effects=effects.filter(e=>e.r<e.max);
+
+ texts.forEach(t=>{t.y-=.5;t.life--});
+ texts=texts.filter(t=>t.life>0);
+
+ particles.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.life--;
+ });
+ particles=particles.filter(p=>p.life>0);
+
+ camera.x=clamp(player.x-W/2,0,WORLD_W-W);
+ camera.y=clamp(player.y-H/2,0,WORLD_H-H);
+
+ if(player.hp<=0)endGame(false);
+ if(bots.every(b=>b.hp<=0))endGame(true);
+}
+
+function endGame(win){
+ if(gameOver)return;
+ gameOver=true;
+ running=false;
+
+ document.getElementById("resultTitle").textContent=win?"VICTORY!":"DEFEAT";
+ document.getElementById("resultText").textContent="ELIMINATIONS: "+score+" / 5";
+ document.getElementById("result").style.display="flex";
+ playSound(win?"win":"lose");
+}
+
+function drawCity(){
+ ctx.fillStyle="#0a1724";
+ ctx.fillRect(0,0,WORLD_W,WORLD_H);
+
+ ctx.strokeStyle="#173047";
+ ctx.lineWidth=1;
+
+ for(let x=0;x<WORLD_W;x+=80){
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD_H);ctx.stroke();
+ }
+ for(let y=0;y<WORLD_H;y+=80){
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WORLD_W,y);ctx.stroke();
+ }
+
+ ctx.fillStyle="#101f30";
+ for(let x=0;x<WORLD_W;x+=450)ctx.fillRect(x-35,0,70,WORLD_H);
+ for(let y=0;y<WORLD_H;y+=300)ctx.fillRect(0,y-35,WORLD_W,70);
+
+ let offset=(time*2)%120;
+ for(let x=0;x<WORLD_W;x+=450){
+  for(let y=offset;y<WORLD_H;y+=120){
+   ctx.fillStyle="#1acde0";
+   ctx.fillRect(x-2,y,4,25);
+  }
+ }
+
+ buildings.forEach((b,i)=>{
+  ctx.fillStyle="#020812";
+  ctx.fillRect(b.x+9,b.y+11,b.w,b.h);
+  ctx.fillStyle="#172c40";
+  ctx.fillRect(b.x,b.y,b.w,b.h);
+
+  ctx.strokeStyle=i%2?"#168ba6":"#8250b9";
+  ctx.lineWidth=3;
+  ctx.strokeRect(b.x,b.y,b.w,b.h);
+
+  for(let x=b.x+13;x<b.x+b.w-8;x+=25){
+   for(let y=b.y+13;y<b.y+b.h-8;y+=25){
+    ctx.globalAlpha=.35+Math.sin(time*.04+x+y)*.2;
+    ctx.fillStyle=i%2?"#37dfff":"#c17cff";
+    ctx.fillRect(x,y,10,10);
+   }
+  }
+  ctx.globalAlpha=1;
+
+  ctx.fillStyle="#0a1826";
+  ctx.fillRect(b.x+b.w*.35,b.y+b.h*.35,b.w*.3,b.h*.3);
+  ctx.strokeStyle="#31546a";
+  ctx.lineWidth=2;
+  ctx.strokeRect(b.x+b.w*.35,b.y+b.h*.35,b.w*.3,b.h*.3);
+ });
+
+ stations.forEach(s=>{
+  let pulse=Math.sin(time*.07)*3;
+
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,35+pulse,0,Math.PI*2);
+  ctx.strokeStyle="#31ffc1";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,20,0,Math.PI*2);
+  ctx.fillStyle="#0b624f";
+  ctx.fill();
+  ctx.strokeStyle="#8affd8";
+  ctx.stroke();
+
+  ctx.fillStyle="#b6ffe9";
+  ctx.fillRect(s.x-3,s.y-12,6,24);
+  ctx.fillRect(s.x-12,s.y-3,24,6);
+ });
+
+ let rx=900,ry=600;
+ ctx.beginPath();
+ ctx.arc(rx,ry,65+Math.sin(time*.05)*5,0,Math.PI*2);
+ ctx.strokeStyle="#20cfff";
+ ctx.lineWidth=5;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(rx,ry,38,0,Math.PI*2);
+ ctx.fillStyle="#075a7b";
+ ctx.fill();
+ ctx.strokeStyle="#7ceeff";
+ ctx.stroke();
+
+ ctx.fillStyle="#b5faff";
+ ctx.beginPath();
+ ctx.arc(rx,ry,12,0,Math.PI*2);
+ ctx.fill();
+}
+
+/* Zirhli qahramon: vizor, qurol va tana bir yo'nalishda */
+function drawCharacter(e,isBot=false){
+ let color=isBot?"#ff526d":heroData[selectedHero].color;
+ let dark=isBot?"#67263b":heroData[selectedHero].dark;
+ let walk=e.walk||0;
+ let swing=Math.sin(walk)*5;
+ let armorColor=isBot?"#542235":"#263f54";
+
+ ctx.save();
+ ctx.translate(e.x,e.y);
+
+ /* AIM FIX: o'yinchi aimAngle bo'yicha yuzlanadi */
+ let facing=isBot?(e.angle||0):(e.aimAngle??e.angle??0);
+ ctx.rotate(facing);
+
+ /* Soya */
+ ctx.fillStyle="#02081299";
+ ctx.beginPath();
+ ctx.ellipse(0,9,22,12,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* Ryukzak */
+ ctx.fillStyle=dark;
+ ctx.fillRect(-17,-9,8,18);
+ ctx.strokeStyle=color;
+ ctx.lineWidth=2;
+ ctx.strokeRect(-17,-9,8,18);
+
+ /* Oyoqlar */
+ ctx.lineCap="round";
+ ctx.lineWidth=7;
+ ctx.strokeStyle=dark;
+ ctx.beginPath();
+ ctx.moveTo(-6,7);
+ ctx.lineTo(-8+swing,17);
+ ctx.moveTo(6,7);
+ ctx.lineTo(8-swing,17);
+ ctx.stroke();
+
+ /* Oyoq zirhlari */
+ ctx.fillStyle=armorColor;
+ ctx.fillRect(-13+swing,14,10,7);
+ ctx.fillRect(4-swing,14,10,7);
+
+ /* Botinka */
+ ctx.fillStyle="#111d2b";
+ ctx.fillRect(-15+swing,18,13,5);
+ ctx.fillRect(3-swing,18,13,5);
+
+ /* Qo'llar */
+ ctx.strokeStyle=dark;
+ ctx.lineWidth=7;
+ ctx.beginPath();
+ ctx.moveTo(-10,-7);
+ ctx.lineTo(-15,-1+swing*.5);
+ ctx.moveTo(10,-7);
+ ctx.lineTo(14,-1-swing*.5);
+ ctx.stroke();
+
+ /* Yelka zirhlari */
+ ctx.fillStyle=color;
+ ctx.fillRect(-18,-11,9,11);
+ ctx.fillRect(10,-11,9,11);
+
+ /* Asosiy tana zirhi */
+ ctx.fillStyle=dark;
+ ctx.fillRect(-12,-12,25,26);
+ ctx.strokeStyle=color;
+ ctx.lineWidth=2;
+ ctx.strokeRect(-12,-12,25,26);
+
+ /* Energiya yadrosi */
+ ctx.shadowBlur=14;
+ ctx.shadowColor=color;
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.arc(0,0,5,0,Math.PI*2);
+ ctx.fill();
+ ctx.shadowBlur=0;
+
+ /* Ko'krak zirhi */
+ ctx.strokeStyle=color;
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.moveTo(-8,-8);ctx.lineTo(-3,-4);
+ ctx.moveTo(8,-8);ctx.lineTo(3,-4);
+ ctx.stroke();
+
+ /* Qurol */
+ ctx.fillStyle="#273d50";
+ ctx.fillRect(7,-5,27,9);
+ ctx.fillStyle=weapons[selectedWeapon].color;
+ ctx.fillRect(30,-4,8,7);
+ ctx.fillStyle="#8defff";
+ ctx.fillRect(15,-3,12,2);
+
+ /* Dubulg'a */
+ ctx.fillStyle=armorColor;
+ ctx.beginPath();
+ ctx.arc(0,-17,11,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle=color;
+ ctx.lineWidth=2;
+ ctx.stroke();
+
+ /* Vizor old tomonda */
+ ctx.fillStyle=color;
+ ctx.shadowBlur=8;
+ ctx.shadowColor=color;
+ ctx.fillRect(2,-20,8,4);
+ ctx.shadowBlur=0;
+
+ /* Antenna */
+ ctx.strokeStyle=color;
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-4,-26);
+ ctx.lineTo(-6,-31);
+ ctx.stroke();
+
+ ctx.restore();
+
+ /* Bot HP */
+ if(isBot){
+  ctx.fillStyle="#341724";
+  ctx.fillRect(e.x-18,e.y-34,36,5);
+  ctx.fillStyle="#ff4d6d";
+  ctx.fillRect(e.x-18,e.y-34,36*(e.hp/e.maxHp),5);
+
+  if(e.flash>0){
+   ctx.fillStyle="#ffffff55";
+   ctx.beginPath();
+   ctx.arc(e.x,e.y,20,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+
+ drawCity();
+
+ if(Math.random()<.2){
+  particles.push({
+   x:rand(camera.x,camera.x+W),
+   y:rand(camera.y,camera.y+H),
+   vx:rand(-.3,.3),vy:rand(-.4,.4),life:100
+  });
+ }
+
+ particles.forEach(p=>{
+  ctx.globalAlpha=p.life/100;
+  ctx.fillStyle="#5deaff";
+  ctx.fillRect(p.x,p.y,2,2);
+ });
+ ctx.globalAlpha=1;
+
+ effects.forEach(e=>{
+  ctx.beginPath();
+  ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
+  ctx.strokeStyle=e.color;
+  ctx.lineWidth=3;
+  ctx.globalAlpha=1-e.r/e.max;
+  ctx.stroke();
+  ctx.globalAlpha=1;
+ });
+
+ bots.forEach(b=>{
+  if(b.hp>0)drawCharacter(b,true);
+ });
+
+ drawCharacter(player,false);
+
+ bullets.forEach(b=>{
+  ctx.shadowBlur=15;
+  ctx.shadowColor=b.color;
+  ctx.fillStyle=b.color;
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur=0;
+
+  if(b.weapon==="ENERGY CANNON"){
+   ctx.strokeStyle="#ffcf91";
+   ctx.lineWidth=2;
+   ctx.beginPath();
+   ctx.arc(b.x,b.y,b.r+5,0,Math.PI*2);
+   ctx.stroke();
+  }
+ });
+
+ enemyShots.forEach(b=>{
+  ctx.fillStyle="#ff526d";
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,5,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ texts.forEach(t=>{
+  ctx.fillStyle=t.color;
+  ctx.font="bold 14px Arial";
+  ctx.fillText(t.text,t.x,t.y);
+ });
+
+ ctx.restore();
+
+ drawMinimap();
+ drawHUD();
+
+ if(countdown>0){
+  ctx.fillStyle="#00101acc";
+  ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#fff";
+  ctx.font="bold 80px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(Math.ceil(countdown/50),W/2,H/2);
+  ctx.textAlign="left";
+ }
+}
+
+function drawHUD(){
+ document.getElementById("hpText").textContent="HP "+Math.ceil(player.hp);
+ document.getElementById("energyText").textContent="ENERGY "+Math.floor(player.energy);
+
+ document.getElementById("hpFill").style.width=clamp(player.hp,0,100)+"%";
+ document.getElementById("energyFill").style.width=clamp(player.energy,0,100)+"%";
+
+ document.getElementById("stats").innerHTML=
+  "ELIMINATIONS: "+score+"<br>BOTS: "+bots.filter(b=>b.hp>0).length;
+
+ let w=weapons[selectedWeapon];
+ document.getElementById("weaponInfo").textContent=w.name+" · ENERGY "+w.cost;
+}
+
+function drawMinimap(){
+ let x=W-145,y=H-105,w=130,h=90;
+
+ ctx.fillStyle="#06121ddd";
+ ctx.fillRect(x,y,w,h);
+ ctx.strokeStyle="#24cce8";
+ ctx.strokeRect(x,y,w,h);
+
+ buildings.forEach(b=>{
+  ctx.fillStyle="#29445b";
+  ctx.fillRect(
+   x+b.x/WORLD_W*w,
+   y+b.y/WORLD_H*h,
+   b.w/WORLD_W*w,
+   b.h/WORLD_H*h
+  );
+ });
+
+ stations.forEach(s=>{
+  ctx.fillStyle="#31ffc1";
+  ctx.fillRect(x+s.x/WORLD_W*w-2,y+s.y/WORLD_H*h-2,4,4);
+ });
+
+ bots.forEach(b=>{
+  if(b.hp>0){
+   ctx.fillStyle="#ff526d";
+   ctx.fillRect(x+b.x/WORLD_W*w-2,y+b.y/WORLD_H*h-2,4,4);
+  }
+ });
+
+ ctx.fillStyle="#38f5ff";
+ ctx.beginPath();
+ ctx.arc(x+player.x/WORLD_W*w,y+player.y/WORLD_H*h,4,0,Math.PI*2);
+ ctx.fill();
+}
+
+function loop(){
+ if(!running)return;
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
+
+/* Klaviatura */
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ keys[k]=true;
+
+ if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();
+
+ if(k===" "||k==="f")attack();
+ if(k==="q")skill();
+ if("1234".includes(k))selectWeapon(Number(k)-1);
+});
+
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+/* Mobil tugmalar */
+document.getElementById("attackBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();attack();
+});
+
+document.getElementById("abilityBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();skill();
+});
+
+/* Mobil joystick */
+const stickArea=document.getElementById("stickArea");
+const stick=document.getElementById("stick");
+
+function moveStick(e){
+ let r=stickArea.getBoundingClientRect();
+ let cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ let m=Math.hypot(dx,dy),max=35;
+
+ if(m>max){dx=dx/m*max;dy=dy/m*max}
+
+ joystick.x=dx/max;
+ joystick.y=dy/max;
+
+ stick.style.left=(33+dx)+"px";
+ stick.style.top=(33+dy)+"px";
+}
+
+stickArea.addEventListener("pointerdown",e=>{
+ joystick.active=true;
+ stickArea.setPointerCapture(e.pointerId);
+ moveStick(e);
+});
+
+stickArea.addEventListener("pointermove",e=>{
+ if(joystick.active)moveStick(e);
+});
+
+function resetStick(){
+ joystick.active=false;
+ joystick.x=0;
+ joystick.y=0;
+ stick.style.left="33px";
+ stick.style.top="33px";
+}
+
+stickArea.addEventListener("pointerup",resetStick);
+stickArea.addEventListener("pointercancel",resetStick);
+</script>
+</body>
+</html>
