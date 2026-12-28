@@ -345,7 +345,7 @@ let firing=false;
 const defaultProfile={
  level:1,xp:0,wins:0,eliminations:0,matches:0,
  coins:0,diamonds:0,
- unlockedHeroes:{QUVVAT:true,PHANTOM:false,TITAN:false,NOVA:false}
+ unlockedHeroes:{QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true}
 };
 let profile={...defaultProfile};
 
@@ -373,7 +373,8 @@ function loadProfile(){
   profile.unlockedHeroes={...defaultProfile.unlockedHeroes,...(saved.unlockedHeroes||{})};
   profile.coins=Math.max(0,Number(profile.coins)||0);
   profile.diamonds=Math.max(0,Number(profile.diamonds)||0);
-  if(!profile.unlockedHeroes.QUVVAT)profile.unlockedHeroes.QUVVAT=true;
+  // Barcha o‘yinchilar uchun barcha qahramonlar ochiq.
+  profile.unlockedHeroes={QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true};
   if(!profile.unlockedHeroes[selectedHero])selectedHero="QUVVAT";
  }catch(e){profile={...defaultProfile,unlockedHeroes:{...defaultProfile.unlockedHeroes}}}
  updateProfile();
@@ -876,6 +877,19 @@ stickArea.addEventListener("pointercancel",resetStick);
 ========================================== */
 
 const ACCOUNT_API="https://future-arena-bot.bothosting.win";
+const CREATOR_PLAYER_ID="ID0000004";
+const CREATOR_COINS=999999999;
+const CREATOR_DIAMONDS=999999999;
+
+function applyCreatorPrivileges(){
+ if(playerAccount && String(playerAccount.id)===CREATOR_PLAYER_ID){
+  profile.coins=CREATOR_COINS;
+  profile.diamonds=CREATOR_DIAMONDS;
+  profile.unlockedHeroes={QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true};
+  saveProfile();
+  updateProfile();
+ }
+}
 let playerAccount=null;
 
 function updateAccountUI(){
@@ -979,6 +993,7 @@ async function connectAccount(){
   localStorage.setItem("futureArenaToken",token);
   localStorage.setItem("futureArenaAccount",JSON.stringify(playerAccount));
 
+  applyCreatorPrivileges();
   updateAccountUI();
   updateAccountDetails();
   status.textContent="✅ ACCOUNT CONNECTED!";
@@ -1054,6 +1069,7 @@ async function restoreAccount(){
   localStorage.removeItem("futureArenaAccount");
  }
 
+ applyCreatorPrivileges();
  updateAccountUI();
 }
 
