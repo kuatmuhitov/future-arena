@@ -224,6 +224,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .secretStar{position:fixed;z-index:9999;pointer-events:none;font-size:24px;animation:secretFly 1.6s ease-out forwards}
 @keyframes secretFly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
@@ -1796,6 +1797,63 @@ update=function(){if(!settingsOpen)updateBeforeSettings()};
 const fillBefore=CanvasRenderingContext2D.prototype.fillText;
 CanvasRenderingContext2D.prototype.fillText=function(text,...rest){return fillBefore.call(this,tr(text),...rest)};
 setLang(lang);
+
+/* TELEGRAM STARS DO‘KONI: narx va berish faqat serverda tekshiriladi */
+const STAR_ITEMS=[
+ ["hero_phantom","PHANTOM",50],["hero_titan","TITAN",50],["hero_nova","NOVA",50],
+ ["coins_1000","1000 COIN",15],["diamonds_100","100 DIAMOND",35],
+ ["legend_pack","🎁 LEGEND TO‘PLAM: 3 qahramon + 1000 COIN + 100 DIAMOND",150]
+];
+/* serverdagi xaridlarni o‘yinga qo‘shish (har biri bir marta) */
+async function syncPurchases(){
+ const token=localStorage.getItem("futureArenaToken");
+ if(!token||!playerAccount)return;
+ try{
+  const response=await fetch(ACCOUNT_API+"/api/stars/purchases",{headers:{"Authorization":"Bearer "+token}});
+  if(!response.ok)return;
+  const bought=await response.json(),done=profile.starsDone||(profile.starsDone=[]);
+  for(const p of bought.purchases||[]){
+   if(done.includes(p.charge_id))continue;
+   const pack=p.item==="legend_pack";
+   for(const name of ["PHANTOM","TITAN","NOVA"])if(pack||p.item==="hero_"+name.toLowerCase())profile.unlockedHeroes[name]=true;
+   if(pack||p.item==="coins_1000")profile.coins+=1000;
+   if(pack||p.item==="diamonds_100")profile.diamonds+=100;
+   done.push(p.charge_id);
+  }
+  saveProfile();updateProfile();
+ }catch(e){}
+}
+async function buyWithStars(item){
+ const token=localStorage.getItem("futureArenaToken");
+ if(!token){alert("Avval akkauntga ulaning.");return}
+ try{
+  const response=await fetch(ACCOUNT_API+"/api/stars/invoice",{
+   method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({item})
+  });
+  const data=await response.json();
+  if(!response.ok||!data.link)throw new Error();
+  const app=window.Telegram&&window.Telegram.WebApp;
+  if(app&&app.initData)app.openInvoice(data.link,status=>{if(status==="paid")setTimeout(syncPurchases,2000)});
+  else window.open(data.link,"_blank");
+ }catch(e){alert("⭐ Stars to‘lovi hali ishga tushmagan. Tez kunda!")}
+}
+const shopBeforeStars=openShop;
+openShop=function(){
+ shopBeforeStars();
+ const info=document.querySelectorAll(".shopInfo"),last=info[info.length-1];
+ if(!last)return;
+ const box=document.createElement("div");box.className="shopInfo";
+ box.innerHTML='<h3 style="color:#ffd84d">⭐ TELEGRAM STARS</h3>';
+ STAR_ITEMS.forEach(([item,label,price])=>{
+  const button=document.createElement("button");
+  const owned=item.startsWith("hero_")&&profile.unlockedHeroes[label];
+  button.textContent=label+(owned?" ✓":" — "+price+" ⭐");button.disabled=!!owned;
+  button.onclick=()=>buyWithStars(item);box.appendChild(button);
+ });
+ last.after(box);
+};
+window.addEventListener("focus",syncPurchases);
+setTimeout(syncPurchases,1500);
 
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
