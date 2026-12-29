@@ -1855,6 +1855,97 @@ openShop=function(){
 window.addEventListener("focus",syncPurchases);
 setTimeout(syncPurchases,1500);
 
+/* DARAJALAR, YANGI QUROLLAR, MUSIQA, KUNLIK SOVG‘A, TELEFON */
+/* 1. darajalar */
+const stageOf=()=>profile.stage||1,power=()=>1+(stageOf()-1)*.2;
+function toughen(b){b.hp=b.maxHp=Math.round(b.maxHp*power());b.speed*=1+Math.min(.4,(stageOf()-1)*.05)}
+const startBeforeStage=startGame;
+startGame=function(...args){const r=startBeforeStage.apply(this,args);bots.forEach(toughen);return r};
+const bossBeforeStage=spawnBoss;
+spawnBoss=function(){bossBeforeStage();toughen(bots[bots.length-1])};
+const endBeforeStage=endGame;
+endGame=function(win){
+ if(gameOver)return;
+ endBeforeStage(win);
+ if(!win)return;
+ profile.stage=stageOf()+1;saveProfile();
+ document.getElementById("resultText").innerHTML+="<br>🔥 "+profile.stage+"-DARAJA OCHILDI!";
+};
+/* 2. qurollar: COIN ga ochiladi */
+weapons.push(
+ {name:"RAKETA",damage:80,speed:8,cost:20,cool:900,range:520,color:"#ff3355",radius:9,splash:110,price:2000},
+ {name:"MINIGUN",damage:9,speed:16,cost:1.5,cool:70,range:420,color:"#9dff57",radius:3,price:1500}
+);
+const owned=n=>!weapons[n].price||!!(profile.weapons||{})[n];
+const bar=document.querySelector(".weaponBtn").parentNode;
+[4,5].forEach(n=>{
+ const button=document.querySelector(".weaponBtn").cloneNode(true);
+ button.dataset.weapon=n;button.classList.remove("active");button.textContent=(n+1)+" "+weapons[n].name;
+ button.onclick=()=>selectWeapon(n);bar.appendChild(button);
+});
+selectWeapon=function(n){
+ n=clamp(n,0,weapons.length-1);
+ if(!owned(n)){document.getElementById("weaponInfo").textContent="🔒 "+weapons[n].name+": DO‘KONDA "+weapons[n].price+" COIN";return}
+ selectedWeapon=n;
+ document.querySelectorAll(".weaponBtn").forEach((b,i)=>b.classList.toggle("active",i===n));
+ document.getElementById("weaponInfo").textContent=weapons[n].name;
+};
+window.addEventListener("keydown",e=>{if(running&&(e.key==="5"||e.key==="6"))selectWeapon(Number(e.key)-1)});
+const shopBeforeWeapons=openShop;
+openShop=function(){
+ shopBeforeWeapons();
+ const first=document.querySelector(".shopInfo");if(!first)return;
+ const box=document.createElement("div");box.className="shopInfo";box.innerHTML='<h3 style="color:#ff6680">🔫 QUROLLAR</h3>';
+ [4,5].forEach(n=>{
+  const w=weapons[n],button=document.createElement("button");
+  button.textContent=w.name+(owned(n)?" ✓":" — "+w.price+" COIN");button.disabled=owned(n);
+  button.onclick=()=>{
+   if(profile.coins<w.price){alert("COIN yetarli emas!");return}
+   profile.coins-=w.price;profile.weapons={...profile.weapons,[n]:true};
+   saveProfile();updateProfile();openShop();playSound("win");
+  };
+  box.appendChild(button);
+ });
+ first.before(box);
+};
+/* 3. musiqa va portlash */
+let beat=0;
+function tone(freq,length,type,volume){
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+length);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+length);
+}
+setInterval(()=>{
+ if(!soundEnabled||!running||gameOver||!audio||settingsOpen||document.hidden)return;
+ const boss=bots.some(b=>b.boss&&b.hp>0),notes=boss?[55,55,58,55,65,55,58,52]:[110,0,165,110,131,0,196,165];
+ const f=notes[beat++%8];if(f)tone(f,.22,boss?"sawtooth":"triangle",boss?.05:.035);
+},230);
+const damageBeforeBoom=damageBot;
+damageBot=function(b,amount){
+ const alive=b.hp>0;damageBeforeBoom(b,amount);
+ if(alive&&b.hp<=0&&soundEnabled&&audio)tone(b.boss?45:80,b.boss?1:.35,"sawtooth",.12);
+};
+/* 4. kunlik sovg‘a */
+const giftButton=document.createElement("button");
+giftButton.style.cssText="position:absolute;left:10px;bottom:10px;z-index:6;font-size:11px";
+const dayKey=shift=>{const d=new Date(Date.now()-shift*864e5);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+function giftLabel(){const taken=profile.giftDay===dayKey(0);giftButton.textContent=taken?"🎁 ERTAGA KELING":"🎁 KUNLIK SOVG‘A";giftButton.disabled=taken}
+giftButton.onclick=()=>{
+ if(profile.giftDay===dayKey(0))return;
+ const streak=profile.giftDay===dayKey(1)?(profile.streak||0)%7+1:1,coins=100*streak;
+ profile.giftDay=dayKey(0);profile.streak=streak;profile.coins+=coins;
+ if(streak===7)profile.diamonds+=5;
+ saveProfile();updateProfile();playSound("win");
+ alert("🎁 "+streak+"-kun: +"+coins+" COIN"+(streak===7?" va +5 DIAMOND":""));
+};
+const profileBeforeGift=updateProfile;
+updateProfile=function(){profileBeforeGift();giftLabel();if(!owned(selectedWeapon))selectWeapon(0)};
+document.getElementById("mainMenu").appendChild(giftButton);giftLabel();
+/* 5. telefon boshqaruvi */
+const touchStyle=document.createElement("style");
+touchStyle.textContent="@media (pointer:coarse){#mobile{display:flex!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))}#stickArea{width:124px;height:124px}#attackBtn{width:92px;height:92px;border-radius:50%;font-size:18px}#abilityBtn{width:70px;height:70px;border-radius:50%}.weaponBtn{padding:6px;font-size:10px}}";
+document.head.appendChild(touchStyle);
+
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
 updateAccountUI();
