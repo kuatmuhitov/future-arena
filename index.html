@@ -1584,6 +1584,103 @@ drawCharacter=function(e,isBot=false){
  ctx.restore();
 };
 
+/* MAXSUS KUCHLAR, BONUSLAR, QORLI XARITA, DRON */
+let ghost=0,scan=0,drops=[],drone={x:0,y:0,cool:0,shot:0,tx:0,ty:0},mapName="city";
+try{mapName=localStorage.getItem("futureArenaMap")||"city"}catch(e){}
+const startBeforeExtra=startGame;
+startGame=function(...args){
+ ghost=0;scan=0;drops=[];
+ const result=startBeforeExtra.apply(this,args);
+ Object.assign(drone,{x:player.x,y:player.y,cool:0,shot:0});
+ return result;
+};
+const skillBefore=skill;
+skill=function(){
+ const before=lastSkill;
+ skillBefore();
+ if(lastSkill===before)return;
+ if(selectedHero==="PHANTOM")ghost=180;
+ else if(selectedHero==="NOVA")scan=360;
+ else if(selectedHero==="TITAN")bots.forEach(b=>{if(b.hp>0&&dist(player,b)<130)damageBot(b,45)});
+};
+const damageBeforeExtra=damageBot;
+damageBot=function(b,amount){
+ const alive=b.hp>0;
+ damageBeforeExtra(b,scan>0?amount*1.5:amount);
+ if(alive&&b.hp<=0&&!b.boss)drops.push({x:b.x,y:b.y,type:["heal","energy","shield"][Math.floor(Math.random()*3)],life:600});
+};
+const updateBeforeExtra=update;
+update=function(){
+ if(ghost>0){bots.forEach(b=>b.shoot=0);player.inv=Math.max(player.inv,2)}
+ updateBeforeExtra();
+ if(!running||gameOver||countdown>0)return;
+ if(ghost>0)ghost--;
+ if(scan>0)scan--;
+ drops.forEach(d=>{
+  d.life--;
+  if(dist(d,player)>player.r+16)return;
+  if(d.type==="heal")player.hp=clamp(player.hp+30,0,100);
+  else if(d.type==="energy")player.energy=100;
+  else player.inv=Math.max(player.inv,240);
+  d.life=0;playSound("select");
+ });
+ drops=drops.filter(d=>d.life>0);
+ drone.x+=(player.x-38-drone.x)*.1;drone.y+=(player.y-42-drone.y)*.1;
+ if(drone.shot>0)drone.shot--;
+ if(++drone.cool<80||ghost>0)return;
+ const target=bots.filter(b=>b.hp>0&&dist(drone,b)<280&&!lineHitsBuilding(drone.x,drone.y,b.x,b.y)).sort((a,b)=>dist(drone,a)-dist(drone,b))[0];
+ if(!target)return;
+ drone.cool=0;drone.shot=8;drone.tx=target.x;drone.ty=target.y;damageBot(target,8);
+};
+const cityBefore=drawCity;
+drawCity=function(){
+ if(mapName!=="snow")return cityBefore();
+ ctx.fillStyle="#cfe3ef";ctx.fillRect(0,0,WORLD_W,WORLD_H);
+ ctx.fillStyle="#aac6d8";
+ for(let x=0;x<WORLD_W;x+=450)ctx.fillRect(x-35,0,70,WORLD_H);
+ for(let y=0;y<WORLD_H;y+=300)ctx.fillRect(0,y-35,WORLD_W,70);
+ buildings.forEach(b=>{
+  ctx.fillStyle="#7f9aad";ctx.fillRect(b.x+9,b.y+11,b.w,b.h);
+  ctx.fillStyle="#3d5a73";ctx.fillRect(b.x,b.y,b.w,b.h);
+  ctx.fillStyle="#fff";ctx.fillRect(b.x-4,b.y-6,b.w+8,20);
+  ctx.fillStyle="#ffd978";
+  for(let x=b.x+15;x<b.x+b.w-12;x+=28)for(let y=b.y+28;y<b.y+b.h-12;y+=28)ctx.fillRect(x,y,11,11);
+ });
+ stations.forEach(s=>{
+  ctx.fillStyle="#0b624f";ctx.beginPath();ctx.arc(s.x,s.y,24,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#b6ffe9";ctx.fillRect(s.x-3,s.y-12,6,24);ctx.fillRect(s.x-12,s.y-3,24,6);
+ });
+};
+const drawBeforeExtra=draw;
+draw=function(){
+ drawBeforeExtra();
+ ctx.save();ctx.translate(-camera.x,-camera.y);ctx.textAlign="center";ctx.font="20px Arial";
+ drops.forEach(d=>{
+  if(d.life<120&&d.life%20<8)return;
+  ctx.fillStyle="#061421";ctx.beginPath();ctx.arc(d.x,d.y,15,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(d.type==="heal"?"❤️":d.type==="energy"?"⚡":"🛡️",d.x,d.y+7);
+ });
+ if(scan>0)bots.forEach(b=>{
+  if(b.hp<=0)return;
+  ctx.strokeStyle="#57ff9b";ctx.lineWidth=3;ctx.strokeRect(b.x-24,b.y-24,48,48);
+  ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+ });
+ if(ghost>0){ctx.fillStyle="#c17cff66";ctx.beginPath();ctx.arc(player.x,player.y,32,0,Math.PI*2);ctx.fill();}
+ if(drone.shot>0){ctx.strokeStyle="#ff6ad5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(drone.x,drone.y);ctx.lineTo(drone.tx,drone.ty);ctx.stroke();}
+ ctx.fillStyle="#ff6ad5";ctx.beginPath();ctx.arc(drone.x,drone.y+Math.sin(time*.1)*4,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#fff";ctx.fillRect(drone.x-5,drone.y-3+Math.sin(time*.1)*4,10,4);
+ ctx.restore();
+ if(mapName==="snow"){
+  ctx.fillStyle="#fff";
+  for(let i=0;i<70;i++)ctx.fillRect((i*137+Math.sin(time*.02+i)*30+W)%W,(i*89+time*(1+i%3*.4))%H,3,3);
+ }
+};
+const mapButton=document.createElement("button");
+function mapLabel(){mapButton.textContent=mapName==="snow"?"🗺️ XARITA: QORLI SHAHAR":"🗺️ XARITA: NEON SHAHAR"}
+mapButton.style.cssText="position:absolute;right:10px;bottom:10px;z-index:6;font-size:11px";
+mapButton.onclick=()=>{mapName=mapName==="snow"?"city":"snow";try{localStorage.setItem("futureArenaMap",mapName)}catch(e){}mapLabel()};
+mapLabel();document.getElementById("mainMenu").appendChild(mapButton);
+
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
 updateAccountUI();
