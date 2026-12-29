@@ -13,7 +13,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 #mainMenu{position:absolute;inset:0;z-index:5;overflow:hidden;padding:18px;background:radial-gradient(ellipse at 50% 48%,#123d5d 0%,#07182a 48%,#030914 100%)}
 #mainMenu:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 96%,#20dfff12 100%);background-size:100% 5px;opacity:.4}
-.profile{display:flex;align-items:center;gap:12px;background:#071827ef;border:1px solid #18d9ef;border-radius:12px;padding:12px;width:min(100%,330px);box-shadow:0 0 15px #00cfff44}
+.profile{display:flex;align-items:center;gap:12px;background:#071827ef;border:1px solid #18d9ef;border-radius:12px;padding:12px;width:min(100%,330px);box-shadow:0 0 15px #00cfff44;cursor:pointer}
 .avatar{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#123e56;border:2px solid #20eaff;color:#20eaff;font-size:23px}
 .profileInfo{flex:1}
 .profileInfo strong{display:block;color:#20eaff}
@@ -32,16 +32,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #mainMenu .currencyBar{position:absolute;top:14px;right:14px;margin:0;display:flex;gap:6px;z-index:5}
 #mainMenu .currency{padding:7px 9px;font-size:11px;border-radius:7px}
 
-/* PLAYER ACCOUNT */
-#accountBtn{
- position:absolute;top:82px;left:14px;z-index:6;
- padding:7px 10px;font-size:10px;
- background:#10283a;border:1px solid #20eaff;
- color:#eaffff;
-}
-#accountIdText{
- display:block;color:#20eaff;font-size:9px;margin-top:4px;
-}
+/* PLAYER PROFILE */
+#accountIdText{display:block;color:#20eaff;font-size:9px;margin-top:4px}
+.profile:focus-visible{outline:2px solid #8df5ff;outline-offset:3px}
+.profileHint{font-size:8px;color:#91c9dc;margin-top:3px}
 .accountInput{
  width:100%;padding:12px;margin:12px 0;
  color:#eaffff;background:#061421;
@@ -194,18 +188,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
  .menuCard:nth-child(7){top:56%}
 }
 </style>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
 <div id="mainMenu">
- <div class="profile">
+ <div class="profile" role="button" tabindex="0" aria-label="Player profilini ochish" onclick="openAccount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccount();}">
   <div class="avatar">⚡</div>
   <div class="profileInfo">
    <strong id="profileName">QUVVAT</strong>
    <small>LEVEL <span id="profileLevel">1</span> · <span id="profileXP">0</span> XP</small>
    <div class="xpBar"><div id="xpFill"></div></div>
-   <small id="accountIdText">PLAYER ID: OFFLINE</small>
+   <small id="accountIdText">PLAYER ID: NOT CONNECTED</small>
+   <div class="profileHint">PROFILNI OCHISH UCHUN BOSING</div>
   </div>
  </div>
 
@@ -305,17 +299,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-
-// TELEGRAM WEB APP INTEGRATION
-const tg = window.Telegram?.WebApp;
-
-if (tg) {
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor("#050b16");
-    tg.setBackgroundColor("#050b16");
-}
-
 const W=canvas.width,H=canvas.height;
 const WORLD_W=1800,WORLD_H=1200;
 
@@ -345,7 +328,7 @@ let firing=false;
 const defaultProfile={
  level:1,xp:0,wins:0,eliminations:0,matches:0,
  coins:0,diamonds:0,
- unlockedHeroes:{QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true}
+ unlockedHeroes:{QUVVAT:true,PHANTOM:false,TITAN:false,NOVA:false}
 };
 let profile={...defaultProfile};
 
@@ -366,21 +349,40 @@ function updateHeroShowcase(){
  document.querySelector(".heroRing").style.borderColor=h.color+"88";
 }
 
+function normalizedPlayerId(){
+ const raw=playerAccount&&playerAccount.id!=null?String(playerAccount.id).trim():"GUEST";
+ if(raw==="GUEST")return raw;
+ // Server ID format is ID0000004; strip the ID prefix before comparison.
+ const digits=raw.replace(/^ID/i,"").replace(/\\D/g,"");
+ return digits?digits.padStart(7,"0"):"GUEST";
+}
+function isCreatorAccount(){
+ return !!(playerAccount && (playerAccount.is_creator===true || normalizedPlayerId()==="0000004"));
+}
+function profileStorageKey(){return "futureArenaProfile_"+normalizedPlayerId();}
+function applyCreatorPrivileges(){
+ if(!isCreatorAccount())return;
+ profile.coins=999999999;
+ profile.diamonds=999999999;
+ profile.unlockedHeroes={...profile.unlockedHeroes};
+ for(const name of Object.keys(heroData))profile.unlockedHeroes[name]=true;
+}
 function loadProfile(){
  try{
-  const saved=JSON.parse(localStorage.getItem("futureArenaProfile")||"{}");
+  const saved=JSON.parse(localStorage.getItem(profileStorageKey())||"{}");
   profile={...defaultProfile,...saved};
   profile.unlockedHeroes={...defaultProfile.unlockedHeroes,...(saved.unlockedHeroes||{})};
   profile.coins=Math.max(0,Number(profile.coins)||0);
   profile.diamonds=Math.max(0,Number(profile.diamonds)||0);
-  // Barcha o‘yinchilar uchun barcha qahramonlar ochiq.
-  profile.unlockedHeroes={QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true};
+  if(!profile.unlockedHeroes.QUVVAT)profile.unlockedHeroes.QUVVAT=true;
+  applyCreatorPrivileges();
   if(!profile.unlockedHeroes[selectedHero])selectedHero="QUVVAT";
- }catch(e){profile={...defaultProfile,unlockedHeroes:{...defaultProfile.unlockedHeroes}}}
+  saveProfile();
+ }catch(e){profile={...defaultProfile,unlockedHeroes:{...defaultProfile.unlockedHeroes}};applyCreatorPrivileges();}
  updateProfile();
  updateHeroShowcase();
 }
-function saveProfile(){try{localStorage.setItem("futureArenaProfile",JSON.stringify(profile))}catch(e){}}
+function saveProfile(){try{localStorage.setItem(profileStorageKey(),JSON.stringify(profile))}catch(e){}}
 function updateProfile(){
  document.getElementById("profileName").textContent=selectedHero;
  document.getElementById("profileLevel").textContent=profile.level;
@@ -431,6 +433,10 @@ function showSub(title,html){
 }
 function closeSubMenu(){document.getElementById("subMenu").style.display="none"}
 function heroAction(name){
+ applyCreatorPrivileges();
+ if(isCreatorAccount()){
+  saveProfile();updateProfile();
+ }
  if(profile.unlockedHeroes[name]){
   selectedHero=name;updateProfile();updateHeroShowcase();playSound("select");openHeroes();return;
  }
@@ -877,34 +883,14 @@ stickArea.addEventListener("pointercancel",resetStick);
 ========================================== */
 
 const ACCOUNT_API="https://future-arena-bot.bothosting.win";
-const CREATOR_PLAYER_ID="ID0000004";
-const CREATOR_COINS=999999999;
-const CREATOR_DIAMONDS=999999999;
-
-function applyCreatorPrivileges(){
- if(playerAccount && String(playerAccount.id)===CREATOR_PLAYER_ID){
-  profile.coins=CREATOR_COINS;
-  profile.diamonds=CREATOR_DIAMONDS;
-  profile.unlockedHeroes={QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true};
-  saveProfile();
-  updateProfile();
- }
-}
 let playerAccount=null;
 
 function updateAccountUI(){
  const label=document.getElementById("accountIdText");
- const button=document.getElementById("accountBtn");
-
- if(!label||!button)return;
-
- if(playerAccount){
-  label.textContent="PLAYER ID: "+playerAccount.id;
-  button.textContent="👤 ACCOUNT: ONLINE";
- }else{
-  label.textContent="PLAYER ID: OFFLINE";
-  button.textContent="👤 ACCOUNT";
- }
+ if(!label)return;
+ label.textContent=playerAccount
+  ?"PLAYER ID: "+playerAccount.id
+  :"PLAYER ID: NOT CONNECTED";
 }
 
 function getAccountPlayer(data){
@@ -912,32 +898,64 @@ function getAccountPlayer(data){
 }
 
 function updateAccountDetails(){
- const el=document.getElementById("accountDetails");
- if(!el)return;
+ const idEl=document.getElementById("accountDetails");
+ const nickEl=document.getElementById("accountNickname");
+ const copyBtn=document.getElementById("copyPlayerIdBtn");
+ if(idEl){
+  idEl.textContent=playerAccount
+   ?"PLAYER ID: "+playerAccount.id
+   :"Server akkauntingizga ulanish uchun tokenni kiriting.";
+ }
+ if(nickEl)nickEl.textContent=playerAccount
+  ?playerAccount.nickname
+  :"QUVVAT";
+ if(copyBtn)copyBtn.disabled=!playerAccount;
+}
 
- el.textContent=playerAccount
-  ?"PLAYER ID: "+playerAccount.id+" | NICKNAME: "+playerAccount.nickname
-  :"Server akkauntingizga ulanish uchun tokenni kiriting.";
+async function copyPlayerId(){
+ if(!playerAccount||!playerAccount.id){
+  alert("Avval akkauntga ulaning.");
+  return;
+ }
+ try{
+  await navigator.clipboard.writeText(String(playerAccount.id));
+  const btn=document.getElementById("copyPlayerIdBtn");
+  if(btn){
+   const old=btn.textContent;
+   btn.textContent="✅ COPIED";
+   setTimeout(()=>{if(btn.isConnected)btn.textContent=old},1300);
+  }
+ }catch(error){
+  prompt("PLAYER ID ni nusxalang:",String(playerAccount.id));
+ }
 }
 
 function openAccount(){
- showSub("👤 PLAYER ACCOUNT",`
+ showSub("⚡ PLAYER PROFILE",`
   <div class="shopInfo">
-   <h3 style="color:#20eaff">FUTURE ARENA ACCOUNT</h3>
+   <div style="font-size:42px;color:#20eaff;text-shadow:0 0 18px #20eaff">⚡</div>
+   <h2 style="color:#20eaff;margin:5px 0">PLAYER PROFILE</h2>
+   <p style="color:#91c9dc;margin:6px">NICKNAME</p>
+   <h3 id="accountNickname" style="color:#eaffff;margin:5px">QUVVAT</h3>
+   <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#061421;border:1px solid #20eaff;border-radius:9px">
+    <div style="text-align:left">
+     <small style="color:#91c9dc">PLAYER ID</small>
+     <div id="accountDetails" class="accountDetails">NOT CONNECTED</div>
+    </div>
+    <button id="copyPlayerIdBtn" onclick="copyPlayerId()" disabled>📋 COPY ID</button>
+   </div>
    <p id="accountStatus" class="accountStatus">
     ${playerAccount?"✅ ACCOUNT CONNECTED":"🔒 ACCOUNT NOT CONNECTED"}
    </p>
-   <p id="accountDetails" class="accountDetails"></p>
-
    <input class="accountInput"
     id="accountToken"
     type="password"
     autocomplete="off"
     placeholder="ACCOUNT TOKEN">
-
    <button onclick="connectAccount()">CONNECT ACCOUNT</button>
    <button onclick="verifyAccount()">VERIFY</button>
    <button onclick="logoutAccount()" style="border-color:#ff526d">LOG OUT</button>
+   <p style="color:#91c9dc;font-size:10px">PLAYER ID doimiy. Nikni o‘zgartirish va takrorlanmasligini tekshirish server qo‘llab-quvvatlashini talab qiladi.</p>
   </div>
  `);
 
@@ -987,13 +1005,14 @@ async function connectAccount(){
 
   playerAccount={
    id:String(id),
-   nickname:String(p.nickname||p.username||p.name||"PLAYER")
+   nickname:String(p.nickname||p.username||p.name||"PLAYER"),
+   is_creator:p.is_creator===true
   };
 
   localStorage.setItem("futureArenaToken",token);
   localStorage.setItem("futureArenaAccount",JSON.stringify(playerAccount));
 
-  applyCreatorPrivileges();
+  loadProfile();
   updateAccountUI();
   updateAccountDetails();
   status.textContent="✅ ACCOUNT CONNECTED!";
@@ -1023,6 +1042,7 @@ function logoutAccount(){
  localStorage.removeItem("futureArenaAccount");
 
  playerAccount=null;
+ loadProfile();
  updateAccountUI();
  openAccount();
 }
@@ -1058,18 +1078,20 @@ async function restoreAccount(){
 
   playerAccount={
    id:String(id),
-   nickname:String(p.nickname||p.username||p.name||"PLAYER")
+   nickname:String(p.nickname||p.username||p.name||"PLAYER"),
+   is_creator:p.is_creator===true
   };
 
   localStorage.setItem("futureArenaAccount",JSON.stringify(playerAccount));
+  loadProfile();
 
  }catch(error){
   playerAccount=null;
   localStorage.removeItem("futureArenaToken");
   localStorage.removeItem("futureArenaAccount");
+  loadProfile();
  }
 
- applyCreatorPrivileges();
  updateAccountUI();
 }
 
