@@ -1946,6 +1946,67 @@ const touchStyle=document.createElement("style");
 touchStyle.textContent="@media (pointer:coarse){#mobile{display:flex!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))}#stickArea{width:124px;height:124px}#attackBtn{width:92px;height:92px;border-radius:50%;font-size:18px}#abilityBtn{width:70px;height:70px;border-radius:50%}.weaponBtn{padding:6px;font-size:10px}}";
 document.head.appendChild(touchStyle);
 
+/* REYTING, DO‘STLAR, STARS XABARI */
+async function api(path,body){
+ const token=localStorage.getItem("futureArenaToken");
+ if(!token)throw new Error("Avval akkauntga ulaning.");
+ const response=await fetch(ACCOUNT_API+path,{method:body?"POST":"GET",
+  headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Server xatosi: "+response.status);
+ return data;
+}
+/* boshqa o‘yinchilarning nikini faqat textContent orqali chiqaramiz */
+function row(box,text,...buttons){
+ const line=document.createElement("p");line.textContent=text+" ";
+ buttons.forEach(([label,run])=>{const b=document.createElement("button");b.textContent=label;b.onclick=run;line.appendChild(b)});
+ box.appendChild(line);
+}
+const act=(path,body)=>async()=>{try{alert((await api(path,body)).message);openFriends()}catch(e){alert(e.message)}};
+openFriends=async function(){
+ showSub("👥 DO‘STLAR",`<p><input id="friendId" class="accountInput" maxlength="9" placeholder="ID0000001"> <button id="friendSend">SO‘ROV YUBORISH</button></p><div id="friendBox">⏳</div>`);
+ const box=document.getElementById("friendBox");
+ document.getElementById("friendSend").onclick=()=>act("/api/friends/request",{player_id:document.getElementById("friendId").value.trim().toUpperCase()})();
+ try{
+  const [requests,friends]=await Promise.all([api("/api/friends/requests"),api("/api/friends")]);
+  box.textContent="";
+  requests.requests.forEach(r=>row(box,"📩 "+r.player.nickname+" ("+r.player.id+")",
+   ["✓",act("/api/friends/respond",{request_id:r.request_id,accept:true})],
+   ["✕",act("/api/friends/respond",{request_id:r.request_id,accept:false})]));
+  friends.friends.forEach(f=>row(box,"🙂 "+f.nickname+" ("+f.id+")"));
+  if(!box.childNodes.length)row(box,"Hozircha do‘stlar yo‘q.");
+ }catch(e){box.textContent=e.message}
+};
+async function openRating(){
+ showSub("🏅 REYTING",`<div id="ratingBox">⏳</div>`);
+ const box=document.getElementById("ratingBox");
+ try{
+  if(playerAccount)await api("/api/score",{stage:profile.stage||1});
+  const data=await (await fetch(ACCOUNT_API+"/api/leaderboard")).json();
+  box.textContent="";
+  data.top.forEach((p,i)=>row(box,(i+1)+". "+p.nickname+" · "+p.stage+"-daraja"));
+  if(!data.top.length)row(box,"Reyting hali bo‘sh.");
+ }catch(e){box.textContent="Reytingni yuklab bo‘lmadi. "+e.message}
+}
+const ratingButton=document.createElement("button");
+ratingButton.textContent="🏅 REYTING";
+ratingButton.style.cssText="position:absolute;left:10px;bottom:52px;z-index:6;font-size:11px";
+ratingButton.onclick=openRating;
+document.getElementById("mainMenu").appendChild(ratingButton);
+const endBeforeRating=endGame;
+endGame=function(win){
+ const was=gameOver;endBeforeRating(win);
+ if(!was&&win&&playerAccount)api("/api/score",{stage:profile.stage}).catch(()=>{});
+};
+buyWithStars=async function(item){
+ try{
+  const data=await api("/api/stars/invoice",{item});
+  const app=window.Telegram&&window.Telegram.WebApp;
+  if(app&&app.initData)app.openInvoice(data.link,status=>{if(status==="paid")setTimeout(syncPurchases,2000)});
+  else window.location.href=data.link;
+ }catch(e){alert("⭐ To‘lov ochilmadi: "+e.message)}
+};
+
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
 updateAccountUI();
