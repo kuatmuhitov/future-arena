@@ -1681,6 +1681,122 @@ mapButton.style.cssText="position:absolute;right:10px;bottom:10px;z-index:6;font
 mapButton.onclick=()=>{mapName=mapName==="snow"?"city":"snow";try{localStorage.setItem("futureArenaMap",mapName)}catch(e){}mapLabel()};
 mapLabel();document.getElementById("mainMenu").appendChild(mapButton);
 
+/* SETTINGS: ovoz va til */
+let lang="uz";
+try{lang=localStorage.getItem("futureArenaLang")||"uz"}catch(e){}
+/* asl matn | o‘zbekcha | english | русский */
+const WORDS=`BACK|ORQAGA|BACK|НАЗАД
+MENU|MENYU|MENU|МЕНЮ
+MAIN MENU|BOSH MENYU|MAIN MENU|ГЛАВНОЕ МЕНЮ
+PLAY AGAIN|QAYTA O‘YNASH|PLAY AGAIN|ИГРАТЬ СНОВА
+HEROES|QAHRAMONLAR|HEROES|ГЕРОИ
+🦸 HEROES|🦸 QAHRAMONLAR|🦸 HEROES|🦸 ГЕРОИ
+SHOP|DO‘KON|SHOP|МАГАЗИН
+🛒 FUTURE SHOP|🛒 KELAJAK DO‘KONI|🛒 FUTURE SHOP|🛒 МАГАЗИН БУДУЩЕГО
+MISSIONS|MISSIYALAR|MISSIONS|МИССИИ
+🎯 MISSIYALAR|🎯 MISSIYALAR|🎯 MISSIONS|🎯 МИССИИ
+YUTUQLAR|YUTUQLAR|ACHIEVEMENTS|ДОСТИЖЕНИЯ
+🏆 YUTUQLAR|🏆 YUTUQLAR|🏆 ACHIEVEMENTS|🏆 ДОСТИЖЕНИЯ
+STATISTIKA|STATISTIKA|STATISTICS|СТАТИСТИКА
+📊 STATISTIKA|📊 STATISTIKA|📊 STATISTICS|📊 СТАТИСТИКА
+DO‘STLAR|DO‘STLAR|FRIENDS|ДРУЗЬЯ
+👥 FRIENDS MODE|👥 DO‘STLAR REJIMI|👥 FRIENDS MODE|👥 РЕЖИМ ДРУЗЕЙ
+👤 ACCOUNT|👤 HISOB|👤 ACCOUNT|👤 АККАУНТ
+YAKKA O‘YNASH|YAKKA O‘YNASH|SOLO PLAY|ОДИНОЧНАЯ ИГРА
+PROFILNI OCHISH UCHUN BOSING|PROFILNI OCHISH UCHUN BOSING|TAP TO OPEN PROFILE|НАЖМИТЕ, ЧТОБЫ ОТКРЫТЬ ПРОФИЛЬ
+NEW SEASON|YANGI MAVSUM|NEW SEASON|НОВЫЙ СЕЗОН
+COMING SOON...|TEZ KUNDA...|COMING SOON...|СКОРО...
+🔒 LOCKED · YOPIQ|🔒 YOPIQ|🔒 LOCKED|🔒 ЗАКРЫТО
+ENEMY SCAN|DUSHMAN SKANERI|ENEMY SCAN|СКАНЕР ВРАГОВ
+POWER PULSE|QUVVAT TO‘LQINI|POWER PULSE|ЭНЕРГОИМПУЛЬС
+ENERGY DASH|ENERGIYA SAKRASHI|ENERGY DASH|ЭНЕРГОРЫВОК
+ENERGY GUARD|ENERGIYA QALQONI|ENERGY GUARD|ЭНЕРГОЩИТ
+FIRE|OTISH|FIRE|ОГОНЬ
+SKILL|KUCH|SKILL|СПОСОБНОСТЬ
+VICTORY|G‘ALABA|VICTORY|ПОБЕДА
+VICTORY!|G‘ALABA!|VICTORY!|ПОБЕДА!
+DEFEAT|MAG‘LUBIYAT|DEFEAT|ПОРАЖЕНИЕ
+LEVEL|DARAJA|LEVEL|УРОВЕНЬ
+TANLASH|TANLASH|SELECT|ВЫБРАТЬ
+TANLANGAN|TANLANGAN|SELECTED|ВЫБРАНО
+🔒 QULFLANGAN|🔒 QULFLANGAN|🔒 LOCKED|🔒 ЗАБЛОКИРОВАНО
+NIKNI SAQLASH|NIKNI SAQLASH|SAVE NICKNAME|СОХРАНИТЬ НИК
+📷 RASM TANLASH|📷 RASM TANLASH|📷 CHOOSE PHOTO|📷 ВЫБРАТЬ ФОТО
+RASMNI O‘CHIRISH|RASMNI O‘CHIRISH|REMOVE PHOTO|УДАЛИТЬ ФОТО
+🗺️ XARITA: NEON SHAHAR|🗺️ XARITA: NEON SHAHAR|🗺️ MAP: NEON CITY|🗺️ КАРТА: НЕОНОВЫЙ ГОРОД
+🗺️ XARITA: QORLI SHAHAR|🗺️ XARITA: QORLI SHAHAR|🗺️ MAP: SNOW CITY|🗺️ КАРТА: СНЕЖНЫЙ ГОРОД
+SOUND: ON|OVOZ: YOQILGAN|SOUND: ON|ЗВУК: ВКЛ
+SOUND: OFF|OVOZ: O‘CHIRILGAN|SOUND: OFF|ЗВУК: ВЫКЛ
+SETTINGS|SOZLAMALAR|SETTINGS|НАСТРОЙКИ
+YOPISH|YOPISH|CLOSE|ЗАКРЫТЬ
+⚠ BOSS KELDI! ⚠|⚠ BOSS KELDI! ⚠|⚠ THE BOSS IS HERE! ⚠|⚠ БОСС ПРИБЫЛ! ⚠`;
+const DICT={};
+WORDS.split("\n").forEach(line=>{const [key,uz,en,ru]=line.split("|");DICT[key]={uz,en,ru}});
+function tr(text){
+ const t=String(text).trim();
+ return DICT[t]?String(text).replace(t,DICT[t][lang]):text;
+}
+const seen=new WeakMap();
+function translateNode(node){
+ if(node.nodeType===3){
+  let old=seen.get(node);
+  if(!old||old.out!==node.nodeValue)old={src:node.nodeValue};
+  old.out=tr(old.src);seen.set(node,old);
+  if(node.nodeValue!==old.out)node.nodeValue=old.out;
+ }else if(!["SCRIPT","STYLE"].includes(node.nodeName))node.childNodes.forEach(translateNode);
+}
+new MutationObserver(list=>list.forEach(m=>{
+ if(m.type==="characterData")translateNode(m.target);else m.addedNodes.forEach(translateNode);
+})).observe(document.body,{childList:true,characterData:true,subtree:true});
+
+let settingsOpen=false;
+const panel=document.createElement("div");
+panel.style.cssText="position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:#020916ee";
+panel.innerHTML=`<style>
+.setBox{width:min(300px,86vw);color:#dff;border:1px solid #20eaff55;border-radius:18px;padding:18px;background:#0b1a2c;box-shadow:0 0 30px #20eaff33;text-align:center}
+.setBox h2{margin:0 0 16px;font-size:20px;letter-spacing:2px}
+.setBox button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0 0;padding:13px 16px;font-size:15px;border:1px solid #20eaff55;border-radius:12px;background:#12283b;color:#fff;cursor:pointer}
+.setBox #settingsClose{justify-content:center;margin-top:18px;background:#20eaff;color:#04121f;font-weight:bold}
+#langList{display:none;margin:6px 0 0;padding:4px;border-radius:12px;background:#071322}
+#langList.open{display:block}
+.setBox #langList button{margin:0;border:0;background:none}
+.setBox #langList button.active{background:#57ff9b22;color:#57ff9b}
+#langList button.active::after{content:"✓"}
+</style>
+<div class="setBox"><h2>SETTINGS</h2>
+<button id="soundMenuText">SOUND: ON</button>
+<button id="langToggle"><span>🌐 <span id="langName"></span></span><span>▾</span></button>
+<div id="langList"><button data-lang="uz">O‘zbekcha</button><button data-lang="ru">Русский</button><button data-lang="en">English</button></div>
+<button id="settingsClose">YOPISH</button></div>`;
+const soundCard=document.getElementById("soundMenuText").closest(".menuCard");
+soundCard.innerHTML='<span class="emoji">⚙️</span><strong>SETTINGS</strong>';
+soundCard.onclick=openSettings;
+document.body.appendChild(panel);
+function openSettings(){settingsOpen=true;panel.style.display="flex"}
+function setLang(value){
+ lang=value;try{localStorage.setItem("futureArenaLang",lang)}catch(e){}
+ panel.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));
+ document.getElementById("langName").textContent={uz:"Til: O‘zbekcha",ru:"Язык: Русский",en:"Language: English"}[lang];
+ document.getElementById("langList").classList.remove("open");
+ translateNode(document.body);
+}
+panel.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+document.getElementById("langToggle").onclick=()=>document.getElementById("langList").classList.toggle("open");
+document.getElementById("soundMenuText").onclick=toggleSound;
+document.getElementById("soundMenuText").textContent="SOUND: "+(soundEnabled?"ON":"OFF");
+document.getElementById("settingsClose").onclick=()=>{settingsOpen=false;panel.style.display="none"};
+const oldSoundButton=document.getElementById("soundGame"),gearButton=oldSoundButton.cloneNode();
+gearButton.id="settingsGame";gearButton.textContent="⚙️";gearButton.onclick=openSettings;
+oldSoundButton.after(gearButton);
+const hideStyle=document.createElement("style");
+hideStyle.textContent="#soundGame{display:none!important}#settingsGame{position:absolute;right:8px;top:65px;z-index:3;padding:5px 8px}";
+document.head.appendChild(hideStyle);
+const updateBeforeSettings=update;
+update=function(){if(!settingsOpen)updateBeforeSettings()};
+const fillBefore=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(text,...rest){return fillBefore.call(this,tr(text),...rest)};
+setLang(lang);
+
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
 updateAccountUI();
