@@ -373,54 +373,95 @@ function applyCreatorPrivileges(){
 }
 
 /* MISSIYALAR TIZIMI — har bir Player ID uchun alohida saqlanadi */
-const missionDefinitions={
- daily:[
-  {id:"daily_match",title:"BIRINCHI JANG",desc:"1 ta jangni yakunla",key:"matches",goal:1,coins:200,diamonds:0,xp:30},
-  {id:"daily_kills",title:"BOT OVCHISI",desc:"3 ta botni yeng",key:"kills",goal:3,coins:300,diamonds:1,xp:50},
-  {id:"daily_win",title:"G‘ALABA QOZON",desc:"1 ta jangda g‘alaba qozon",key:"wins",goal:1,coins:500,diamonds:2,xp:75}
- ],
- permanent:[
-  {id:"total_matches",title:"TAJRIBALI JANGCHI",desc:"Jami 5 ta jangni yakunla",key:"matches",goal:5,coins:1000,diamonds:2,xp:100},
-  {id:"total_kills",title:"ELITE OVCHI",desc:"Jami 10 ta botni yeng",key:"kills",goal:10,coins:1500,diamonds:5,xp:150},
-  {id:"total_wins",title:"CHEMPION",desc:"Jami 3 ta g‘alaba qozon",key:"wins",goal:3,coins:2500,diamonds:10,xp:300}
- ]
-};
+const dailyMissionPool=[
+  {id:'d_match1',title:'FIRST DROP',desc:'1 ta jangni yakunla',key:'matches',goal:1,coins:150,diamonds:0,xp:25},
+  {id:'d_match2',title:'ARENA REGULAR',desc:'2 ta jangni yakunla',key:'matches',goal:2,coins:250,diamonds:0,xp:40},
+  {id:'d_kill3',title:'BOT HUNTER',desc:'3 ta botni yeng',key:'kills',goal:3,coins:200,diamonds:0,xp:30},
+  {id:'d_kill5',title:'ELIMINATOR',desc:'5 ta botni yeng',key:'kills',goal:5,coins:300,diamonds:1,xp:45},
+  {id:'d_kill8',title:'DANGER ZONE',desc:'8 ta botni yeng',key:'kills',goal:8,coins:450,diamonds:1,xp:60},
+  {id:'d_win1',title:'VICTORY',desc:'1 ta g‘alaba qozon',key:'wins',goal:1,coins:350,diamonds:1,xp:50},
+  {id:'d_win2',title:'DOUBLE VICTORY',desc:'2 ta g‘alaba qozon',key:'wins',goal:2,coins:600,diamonds:2,xp:80},
+  {id:'d_match3',title:'BATTLE ADDICT',desc:'3 ta jangni yakunla',key:'matches',goal:3,coins:400,diamonds:1,xp:60},
+  {id:'d_kill10',title:'BOT BREAKER',desc:'10 ta botni yeng',key:'kills',goal:10,coins:600,diamonds:2,xp:80},
+  {id:'d_win1b',title:'CHAMPION DAY',desc:'yana 1 ta g‘alaba qozon',key:'wins',goal:1,coins:400,diamonds:1,xp:55},
+  {id:'d_kill4',title:'TARGET LOCK',desc:'4 ta botni yeng',key:'kills',goal:4,coins:250,diamonds:0,xp:35},
+  {id:'d_match1b',title:'QUICK MATCH',desc:'bitta jangni yakunla',key:'matches',goal:1,coins:120,diamonds:0,xp:20},
+  {id:'d_kill6',title:'SHARPSHOOTER',desc:'6 ta botni yeng',key:'kills',goal:6,coins:350,diamonds:1,xp:50},
+  {id:'d_win1c',title:'ARENA KING',desc:'1 ta g‘alaba qozon',key:'wins',goal:1,coins:400,diamonds:1,xp:60},
+  {id:'d_match2b',title:'WARRIOR',desc:'2 ta jangni yakunla',key:'matches',goal:2,coins:280,diamonds:0,xp:45}
+];
+const weeklyMissionPool=[
+  {id:'w_match3',title:'WEEKLY WARRIOR',desc:'3 ta jangni yakunla',key:'matches',goal:3,coins:700,diamonds:2,xp:100},
+  {id:'w_match5',title:'ARENA VETERAN',desc:'5 ta jangni yakunla',key:'matches',goal:5,coins:1100,diamonds:3,xp:150},
+  {id:'w_kill20',title:'BOT SLAYER',desc:'20 ta botni yeng',key:'kills',goal:20,coins:900,diamonds:3,xp:130},
+  {id:'w_kill30',title:'BOT LEGEND',desc:'30 ta botni yeng',key:'kills',goal:30,coins:1400,diamonds:5,xp:180},
+  {id:'w_kill40',title:'MASS ELIMINATION',desc:'40 ta botni yeng',key:'kills',goal:40,coins:1800,diamonds:6,xp:220},
+  {id:'w_win2',title:'WEEKLY CHAMPION',desc:'2 ta g‘alaba qozon',key:'wins',goal:2,coins:1200,diamonds:4,xp:160},
+  {id:'w_win3',title:'UNSTOPPABLE',desc:'3 ta g‘alaba qozon',key:'wins',goal:3,coins:1800,diamonds:6,xp:220},
+  {id:'w_match7',title:'BATTLE MARATHON',desc:'7 ta jangni yakunla',key:'matches',goal:7,coins:1600,diamonds:5,xp:200},
+  {id:'w_kill15',title:'HUNTER PRO',desc:'15 ta botni yeng',key:'kills',goal:15,coins:800,diamonds:2,xp:110},
+  {id:'w_win1',title:'FIRST CLASS',desc:'1 ta g‘alaba qozon',key:'wins',goal:1,coins:800,diamonds:3,xp:120}
+];
+const legendaryMissions=[
+ {id:"perfect_survivor",title:"PERFECT SURVIVOR",desc:"HP umuman kamaytirmasdan jangni g‘alaba bilan tugat",key:"perfect",goal:1,coins:5000,diamonds:50,xp:1000},
+ {id:"bot_destroyer",title:"BOT DESTROYER",desc:"Jami 1000 ta botni mag‘lub et",key:"kills",goal:1000,coins:10000,diamonds:100,xp:2500}
+];
 let missionState=null;
 function missionStorageKey(){return "futureArenaMissions_"+normalizedPlayerId();}
 function todayMissionDate(){
  const d=new Date();
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-function emptyMissionProgress(){return {matches:0,kills:0,wins:0};}
+function currentMissionWeek(){
+ const d=new Date();d.setHours(0,0,0,0);
+ const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function emptyMissionProgress(){return {matches:0,kills:0,wins:0,perfect:0};}
+function missionSeed(seed){
+ let h=2166136261;
+ for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}
+ return function(){h+=0x6D2B79F5;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+}
+function pickMissionSet(pool,count,seed){
+ const rand=missionSeed(seed),copy=pool.slice();
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+ return copy.slice(0,count);
+}
 function loadMissions(){
- const today=todayMissionDate();
- try{
-  const saved=JSON.parse(localStorage.getItem(missionStorageKey())||"{}");
-  missionState={
-   daily:saved.daily&&saved.daily.date===today?saved.daily:{date:today,progress:emptyMissionProgress(),claimed:{}},
-   permanent:saved.permanent||{progress:emptyMissionProgress(),claimed:{}}
-  };
-  missionState.daily.progress={...emptyMissionProgress(),...(missionState.daily.progress||{})};
-  missionState.daily.claimed=missionState.daily.claimed||{};
-  missionState.permanent.progress={...emptyMissionProgress(),...(missionState.permanent.progress||{})};
-  missionState.permanent.claimed=missionState.permanent.claimed||{};
- }catch(e){
-  missionState={
-   daily:{date:today,progress:emptyMissionProgress(),claimed:{}},
-   permanent:{progress:emptyMissionProgress(),claimed:{}}
-  };
+ const today=todayMissionDate(),week=currentMissionWeek();
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(missionStorageKey())||"{}")||{};}catch(e){}
+ const oldPermanent=saved.permanent||{};
+ missionState={
+  daily:saved.daily&&saved.daily.date===today?saved.daily:{date:today,ids:pickMissionSet(dailyMissionPool,10,normalizedPlayerId()+today).map(m=>m.id),progress:emptyMissionProgress(),claimed:{}},
+  weekly:saved.weekly&&saved.weekly.week===week?saved.weekly:{week,ids:pickMissionSet(weeklyMissionPool,5,normalizedPlayerId()+week).map(m=>m.id),progress:emptyMissionProgress(),claimed:{}},
+  legendary:saved.legendary||{progress:{perfect:0,kills:0},claimed:{}}
+ };
+ for(const group of ["daily","weekly"]){
+  missionState[group].progress={...emptyMissionProgress(),...(missionState[group].progress||{})};
+  missionState[group].claimed=missionState[group].claimed||{};
+  if(!Array.isArray(missionState[group].ids)){
+   missionState[group].ids=(group==="daily"?pickMissionSet(dailyMissionPool,10,normalizedPlayerId()+today):pickMissionSet(weeklyMissionPool,5,normalizedPlayerId()+week)).map(m=>m.id);
+  }
  }
+ missionState.legendary.progress={perfect:0,kills:0,...(missionState.legendary.progress||{})};
+ missionState.legendary.claimed=missionState.legendary.claimed||{};
  saveMissions();
 }
 function saveMissions(){
  if(!missionState)return;
- try{localStorage.setItem(missionStorageKey(),JSON.stringify(missionState))}catch(e){}
+ try{localStorage.setItem(missionStorageKey(),JSON.stringify(missionState));}catch(e){}
 }
 function addMissionProgress(type,amount=1){
  if(!missionState)loadMissions();
- if(!["matches","kills","wins"].includes(type))return;
- missionState.daily.progress[type]=(Number(missionState.daily.progress[type])||0)+amount;
- missionState.permanent.progress[type]=(Number(missionState.permanent.progress[type])||0)+amount;
+ if(!["matches","kills","wins","perfect"].includes(type))return;
+ if(type!=="perfect"){
+  missionState.daily.progress[type]=(Number(missionState.daily.progress[type])||0)+amount;
+  missionState.weekly.progress[type]=(Number(missionState.weekly.progress[type])||0)+amount;
+ }
+ if(type==="kills")missionState.legendary.progress.kills=(Number(missionState.legendary.progress.kills)||0)+amount;
+ if(type==="perfect")missionState.legendary.progress.perfect=1;
  saveMissions();
 }
 function openMissions(){
@@ -435,38 +476,52 @@ function openMissions(){
     ?`<button onclick="claimMission('${m.id}','${group}')" style="width:100%;margin-top:9px;background:#075b4c">🎁 MUKOFOTNI OLISH</button>`
     :'<button disabled style="width:100%;margin-top:9px">🔒 DAVOM ET</button>';
   return `<div class="achievement ${done?"done":""}" style="text-align:left;margin:9px 0;padding:12px">
-   <strong>${done?"✅":"🎯"} ${m.title}</strong>
-   <p style="margin:7px 0">${m.desc}</p>
+   <strong>${done?"✅":"🎯"} ${m.title}</strong><p style="margin:7px 0">${m.desc}</p>
    <div style="height:8px;background:#142b3d;border-radius:8px;overflow:hidden"><div style="height:100%;width:${progress/m.goal*100}%;background:#20eaff"></div></div>
    <small>${progress} / ${m.goal} &nbsp; · &nbsp; ${reward}</small>${action}
   </div>`;
  };
- const dailyHtml=missionDefinitions.daily.map(m=>makeCard(m,"daily")).join("");
- const permanentHtml=missionDefinitions.permanent.map(m=>makeCard(m,"permanent")).join("");
+ const makeLegendary=(m)=>{
+  const state=missionState.legendary,progress=Math.min(m.goal,Number(state.progress[m.key])||0);
+  const done=progress>=m.goal,claimed=!!state.claimed[m.id];
+  const reward=`🪙 ${m.coins.toLocaleString("en-US")} &nbsp; 💎 ${m.diamonds} &nbsp; ⭐ ${m.xp} XP`;
+  const action=claimed?'<button disabled style="width:100%;margin-top:9px">✅ OLINDI</button>':done
+   ?`<button onclick="claimMission('${m.id}','legendary')" style="width:100%;margin-top:9px;background:#075b4c">🎁 LEGENDARY MUKOFOTNI OLISH</button>`
+   :'<button disabled style="width:100%;margin-top:9px">🔒 DAVOM ET</button>';
+  return `<div class="achievement ${done?"done":""}" style="text-align:left;margin:10px 0;padding:13px;border:1px solid #b66cff;background:#211633">
+   <strong style="color:#d8a5ff">👑 LEGENDARY · ${m.title}</strong><p style="margin:7px 0">${m.desc}</p>
+   <div style="height:9px;background:#142b3d;border-radius:8px;overflow:hidden"><div style="height:100%;width:${progress/m.goal*100}%;background:#bd78ff"></div></div>
+   <small>${progress.toLocaleString("en-US")} / ${m.goal.toLocaleString("en-US")} &nbsp; · &nbsp; ${reward}</small>${action}
+  </div>`;
+ };
+ const daily=missionState.daily.ids.map(id=>dailyMissionPool.find(m=>m.id===id)).filter(Boolean);
+ const weekly=missionState.weekly.ids.map(id=>weeklyMissionPool.find(m=>m.id===id)).filter(Boolean);
  showSub("🎯 MISSIYALAR",`
-  <p style="color:#20eaff;font-weight:bold">📅 KUNLIK MISSIYALAR</p>
-  <p style="font-size:11px;color:#9db8ca">Har kuni yangilanadi · ${missionState.daily.date}</p>
-  ${dailyHtml}
+  <p style="color:#20eaff;font-weight:bold">📅 DAILY MISSIONS · 10 TA</p>
+  <p style="font-size:11px;color:#9db8ca">Har kuni 10 ta tasodifiy missiya yangilanadi · ${missionState.daily.date}</p>
+  ${daily.map(m=>makeCard(m,"daily")).join("")}
   <hr style="border-color:#24516a;margin:18px 0">
-  <p style="color:#20eaff;font-weight:bold">🏆 DOIMIY MISSIYALAR</p>
-  <p style="font-size:11px;color:#9db8ca">Bu missiyalar qayta tiklanmaydi</p>
-  ${permanentHtml}
+  <p style="color:#20eaff;font-weight:bold">🗓 WEEKLY MISSIONS · 5 TA</p>
+  <p style="font-size:11px;color:#9db8ca">Har hafta 5 ta tasodifiy missiya yangilanadi · ${missionState.weekly.week}</p>
+  ${weekly.map(m=>makeCard(m,"weekly")).join("")}
+  <hr style="border-color:#b66cff;margin:18px 0">
+  <p style="color:#d8a5ff;font-weight:bold">👑 LEGENDARY MISSIONS · 2 TA</p>
+  <p style="font-size:11px;color:#c5a9df">Doimiy missiyalar — progress hech qachon yo‘qolmaydi.</p>
+  ${legendaryMissions.map(makeLegendary).join("")}
  `);
 }
 function claimMission(id,group){
  if(!missionState)loadMissions();
- if(group!=="daily"&&group!=="permanent")return;
- const mission=missionDefinitions[group].find(m=>m.id===id);
+ const definitions=group==="daily"?dailyMissionPool:group==="weekly"?weeklyMissionPool:group==="legendary"?legendaryMissions:null;
+ if(!definitions)return;
+ const mission=definitions.find(m=>m.id===id);
  if(!mission)return;
  const state=missionState[group];
- if(state.claimed[id]||(Number(state.progress[mission.key])||0)<mission.goal)return;
+ if(!state||state.claimed[id]||(Number(state.progress[mission.key])||0)<mission.goal)return;
  state.claimed[id]=true;
  saveMissions();
- addCoins(mission.coins);
- addDiamonds(mission.diamonds);
- addXP(mission.xp);
- saveProfile();
- openMissions();
+ addCoins(mission.coins);addDiamonds(mission.diamonds);addXP(mission.xp);
+ saveProfile();updateProfile();openMissions();
 }
 
 function loadProfile(){
@@ -818,7 +873,7 @@ function update(){
 }
 function endGame(win){
  if(gameOver)return;
- gameOver=true;running=false;firing=false;profile.matches++;profile.eliminations+=score;addMissionProgress("matches");if(win)addMissionProgress("wins");
+ gameOver=true;running=false;firing=false;profile.matches++;profile.eliminations+=score;addMissionProgress("matches");if(win){addMissionProgress("wins");if(player&&player.hp>=100)addMissionProgress("perfect");}
  const coinReward=100+(score*25)+(win?100:0);addCoins(coinReward);
  if(win){profile.wins++;addDiamonds(2);addXP(100)}else addXP(25+score*10);
  saveProfile();updateProfile();
