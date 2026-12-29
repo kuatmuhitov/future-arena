@@ -65,6 +65,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .heroModel{position:relative;width:145px;height:230px;filter:drop-shadow(0 0 14px var(--heroColor));animation:heroFloat 3s ease-in-out infinite}
 .heroModel .modelShadow{position:absolute;bottom:2px;left:22px;width:100px;height:17px;border-radius:50%;background:var(--heroColor);filter:blur(12px);opacity:.7}
 .heroModel .modelHead{position:absolute;top:12px;left:47px;width:52px;height:55px;border-radius:18px 18px 14px 14px;background:linear-gradient(135deg,#c9e5f0,#526d83);border:2px solid var(--heroColor);box-shadow:0 0 18px var(--heroColor)}
+/* NOVA: black hood, face hidden, only two glowing green eyes; no visible hair */
+.heroModel.nova .modelHead{top:13px;left:49px;width:48px;height:52px;border-radius:46% 46% 43% 43%;background:linear-gradient(180deg,#071016,#020609);border:2px solid #35ff91;box-shadow:0 0 7px #35ff91,0 0 16px #35ff9177;z-index:2}
+.heroModel.nova .modelHead:before{content:"";position:absolute;z-index:-1;left:-15px;top:-12px;width:78px;height:84px;border-radius:48% 48% 38% 38%;background:linear-gradient(115deg,#020609,#111a20 48%,#03080b);border:2px solid #39ff91;box-shadow:inset 0 0 12px #000,0 0 7px #39ff91,0 0 18px #39ff9177}
+.heroModel.nova .modelHead:after{content:"";position:absolute;left:-8px;top:18px;width:64px;height:39px;border-radius:8px 8px 25px 25px;background:linear-gradient(180deg,#050a0d,#010405);border:1px solid #20d978;border-bottom:3px solid #39ff91;box-shadow:0 0 7px #39ff9177,0 5px 8px #0009}
+.heroModel.nova .modelVisor,.heroModel.nova .modelEye{display:none}
+.heroModel.nova .novaFace{position:absolute;z-index:4;top:34px;left:57px;width:31px;height:12px;pointer-events:none}
+.heroModel.nova .novaFace:before{content:"";position:absolute;left:1px;top:3px;width:9px;height:4px;border-radius:5px;background:#8dffc1;box-shadow:0 0 5px #57ff9b,0 0 12px #57ff9b,15px 0 #8dffc1,15px 0 5px #57ff9b,15px 0 12px #57ff9b}
+.heroModel.nova .novaFace:after{display:none}
+.heroModel.nova .novaHair{display:none!important}
+.heroModel.nova .novaHair:before,.heroModel.nova .novaHair:after{display:none!important}
+.heroModel.nova .novaHair:before{display:none!important}
+.heroModel.nova .novaHair:after{display:none!important}
+.heroModel.nova .modelBody{border-radius:17px 17px 12px 12px;background:linear-gradient(110deg,#050d0d,#102c24 50%,#06140f)}
+.heroModel.nova .modelCore{width:21px;height:21px;left:64px;top:96px;border-radius:7px;transform:rotate(45deg)}
+.heroModel.nova .modelArm{background:linear-gradient(#0b3025,#06100d)}
+.heroModel.nova .modelLeg{background:linear-gradient(#0b3025,#06100d)}
+
 .heroModel .modelVisor{position:absolute;top:31px;left:52px;width:42px;height:13px;border-radius:5px;background:#061421;box-shadow:0 0 12px var(--heroColor)}
 .heroModel .modelEye{position:absolute;top:35px;width:11px;height:4px;background:var(--heroColor);box-shadow:0 0 9px var(--heroColor)}
 .heroModel .modelEye.one{left:57px}.heroModel .modelEye.two{left:78px}
@@ -190,6 +207,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
  .menuCard:nth-child(7){top:56%}
  .menuCard:nth-child(8){top:70%}
 }
+.novaArt{display:none}
+.heroModel.nova>div:not(.modelShadow){display:none!important}
+.heroModel.nova .novaArt{display:block;position:absolute;left:0;top:0;width:145px;height:230px;overflow:visible}
+.quvvatArt{display:none}
+.heroModel.quvvat>div:not(.modelShadow){display:none!important}
+.heroModel.quvvat .quvvatArt{display:block;position:absolute;left:0;top:0;width:145px;height:230px;overflow:visible}
+.titanArt{display:none}
+.heroModel.titan>div:not(.modelShadow){display:none!important}
+.heroModel.titan .titanArt{display:block;position:absolute;left:0;top:0;width:145px;height:230px;overflow:visible}
+.phantomArt{display:none}
+.heroModel.phantom>div:not(.modelShadow){display:none!important}
+.heroModel.phantom .phantomArt{display:block;position:absolute;left:0;top:0;width:145px;height:230px;overflow:visible}
+.heroModel.secret{filter:drop-shadow(0 0 18px gold) drop-shadow(0 0 30px #ff4fd8);cursor:pointer}
+.heroModel{cursor:pointer}
+.secretStar{position:fixed;z-index:9999;pointer-events:none;font-size:24px;animation:secretFly 1.6s ease-out forwards}
+@keyframes secretFly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -225,8 +258,68 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="heroShowcase">
    <div class="heroGlow" id="heroGlow"></div>
    <div class="heroRing"></div>
-   <div class="heroModel" id="heroModel">
+   <div class="heroModel quvvat" id="heroModel">
+    <svg class="novaArt" viewBox="70 25 200 385" aria-label="Nova"><g stroke="#3dffa0" stroke-width="2.5" stroke-linejoin="round" >
+<path d="M192 52C270 45 252 130 278 205C228 190 232 125 195 100Z" fill="#8a4dff"/>
+<path d="M132 285L122 392H150L158 295ZM188 285L198 392H170L162 295Z" fill="#0c2a27"/>
+<path d="M120 362H151L150 396H112ZM200 362H169L170 396H208Z" fill="#14483b"/>
+<path d="M124 170L96 245L104 275L116 270L113 246L142 188ZM196 170L224 245L216 275L204 270L207 246L178 188Z" fill="#103a32"/>
+<path d="M128 160Q160 148 192 160L180 225L198 290H122L140 225Z" fill="#0c2a27"/>
+<path d="M140 226H180M122 290L160 262L198 290" fill="none"/>
+<path d="M160 180L173 193L160 208L147 193Z" fill="#aaffdd"/>
+<ellipse cx="124" cy="167" rx="17" ry="12" fill="#14483b"/><ellipse cx="196" cy="167" rx="17" ry="12" fill="#14483b"/>
+<path d="M150 135V156H170V135Z" fill="#f2bd9d" stroke="none"/>
+<path d="M108 135C90 55 125 30 162 30C208 30 228 70 212 140L196 150L195 90H125L124 150Z" fill="#8a4dff"/>
+<path d="M126 82Q160 55 194 82Q196 135 160 146Q124 135 126 82Z" fill="#f7c9aa" stroke="none"/>
+<path d="M122 92Q120 48 164 45Q198 48 199 92Q170 86 166 62Q150 90 122 92Z" fill="#8a4dff" stroke="none"/>
+<g stroke="#241138" fill="none" stroke-linecap="round"><path d="M136 98Q145 92 153 98M167 98Q175 92 184 98M135 98l-4-4M185 98l4-4"/></g>
+<g fill="#1b7f63" stroke="none"><ellipse cx="145" cy="104" rx="6" ry="7"/><ellipse cx="175" cy="104" rx="6" ry="7"/></g>
+<g fill="#fff" stroke="none"><circle cx="147" cy="101" r="2"/><circle cx="177" cy="101" r="2"/></g>
+<path d="M151 127Q160 133 169 127" fill="none" stroke="#b34d6b"/>
+<rect x="189" y="46" width="14" height="18" rx="5" fill="#3dffa0"/>
+</g>
+</svg>
+    <svg class="quvvatArt" viewBox="0 0 145 230" aria-label="Quvvat">
+<defs><linearGradient id="qs" x1="0" x2="1"><stop stop-color="#e8b48c"/><stop offset=".55" stop-color="#d19a72"/><stop offset="1" stop-color="#935f43"/></linearGradient>
+<linearGradient id="qa" x1="0" x2="1"><stop stop-color="#2b5f7d"/><stop offset=".45" stop-color="#163449"/><stop offset="1" stop-color="#081722"/></linearGradient></defs>
+<path d="M50 136L42 215H64L72 150L81 215H103L95 136Z" fill="#14222f"/>
+<path d="M43 196L38 222H66L64 196ZM82 196L80 222H108L102 196Z" fill="#090f16" stroke="#20dfff"/>
+<path d="M42 68Q22 70 21 95L12 140L25 145L40 108ZM103 68Q123 70 124 95L133 140L120 145L105 108Z" fill="url(#qa)"/>
+<path d="M12 139L25 144L23 160Q11 162 10 151ZM133 139L120 144L122 160Q134 162 135 151Z" fill="url(#qs)"/>
+<path d="M60 48H85V68L96 72L72 90L49 72L60 68Z" fill="url(#qs)"/>
+<path d="M36 72L58 64L72 82L87 64L109 72L97 112L95 142H50L48 112Z" fill="url(#qa)" stroke="#20dfff" stroke-width="1.5"/>
+<path d="M50 88Q62 100 71 93M94 88Q83 100 74 93M72 96V135M60 111H84M61 123H83M38 80L52 92M107 80L93 92" fill="none" stroke="#5c93b0" opacity=".7"/>
+<path d="M49 137H96V147H49Z" fill="#090f16"/><circle cx="72" cy="106" r="6" fill="#bff6ff" stroke="#20dfff" stroke-width="3"/>
+<path d="M53 31Q52 14 72 14Q94 14 92 33L89 48Q84 62 72 64Q60 62 55 48Z" fill="url(#qs)"/>
+<path d="M53 37Q46 34 50 45L55 48M92 37Q99 34 95 45L90 48" fill="#c88f68"/>
+<path d="M53 36Q45 10 68 9Q78 1 91 12Q99 20 92 37L88 24Q76 28 62 22L56 28Z" fill="#1c1512"/>
+<path d="M57 33Q63 30 68 33M77 33Q83 30 88 33" fill="none" stroke="#2a1c15" stroke-width="2.5"/>
+<g fill="#f4efe9"><ellipse cx="63" cy="38" rx="4.5" ry="2.3"/><ellipse cx="82" cy="38" rx="4.5" ry="2.3"/></g>
+<g fill="#3b2a1e"><circle cx="63" cy="38" r="2.1"/><circle cx="82" cy="38" r="2.1"/></g>
+<path d="M72 37L69 48Q72 50 76 48M65 55Q72 57 80 54" fill="none" stroke="#7d4a38" stroke-width="1.5"/>
+<path d="M56 47Q60 63 72 64Q84 63 89 47Q82 61 72 59Q62 61 56 47Z" fill="#2a1c15" opacity=".35"/>
+</svg>
+    <svg class="titanArt" viewBox="0 0 145 230" aria-label="Titan">
+<defs><linearGradient id="tm" x1="0" x2="1"><stop stop-color="#c3d3de"/><stop offset=".5" stop-color="#6d8394"/><stop offset="1" stop-color="#2b3b49"/></linearGradient></defs>
+<g fill="url(#tm)" stroke="var(--heroColor)" stroke-width="2" stroke-linejoin="round">
+<path d="M44 145H68L64 180L70 214H34L42 178ZM77 145H101L103 178L111 214H75L81 180Z"/>
+<path d="M4 90L28 82L32 140L6 146ZM141 90L117 82L113 140L139 146Z"/>
+<path d="M2 146H34L32 172H6ZM111 146H143L139 172H113Z"/>
+<path d="M32 66H113L106 122L92 148H53L39 122Z"/>
+<path d="M8 58L42 52L46 84L10 94ZM137 58L103 52L99 84L135 94Z"/>
+<path d="M52 22L62 12H83L93 22V58L82 66H63L52 58Z"/><path d="M70 12V2H75V12"/></g>
+<path d="M57 30H88L84 43H61Z" fill="#08131d"/><path d="M62 34H83V38H62Z" fill="var(--heroColor)"/>
+<circle cx="72" cy="100" r="14" fill="#08131d" stroke="var(--heroColor)" stroke-width="4"/><circle cx="72" cy="100" r="6" fill="#fff"/>
+<path d="M50 130H95M55 138H90M62 52H83" stroke="#14222e" stroke-width="3" fill="none"/></svg>
+    <svg class="phantomArt" viewBox="0 0 145 230" aria-label="Phantom">
+<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dcff"/><stop offset=".4" stop-color="var(--heroColor)"/><stop offset="1" stop-color="var(--heroColor)" stop-opacity="0"/></linearGradient></defs>
+<path d="M72 12Q116 14 114 80Q116 112 142 126Q122 134 112 122Q116 170 134 216Q110 198 100 222Q88 196 74 224Q64 198 46 218Q42 196 14 214Q34 168 33 122Q22 136 3 128Q30 110 31 80Q28 14 72 12Z" fill="url(#pg)" opacity=".85"/>
+<path d="M72 28Q100 30 98 66Q94 96 72 98Q50 96 47 66Q44 30 72 28Z" fill="#160a2b"/>
+<path d="M54 56L68 63L56 70ZM91 56L77 63L89 70Z" fill="#fff"/>
+<path d="M60 82L66 78L72 83L78 78L85 82" fill="none" stroke="#e3bdff" stroke-width="2"/></svg>
+    <div class="novaHair"></div>
     <div class="modelHead"></div>
+    <div class="novaFace"></div>
     <div class="modelVisor"></div>
     <div class="modelEye one"></div>
     <div class="modelEye two"></div>
@@ -343,6 +436,11 @@ function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function updateHeroShowcase(){
  const h=heroData[selectedHero]||heroData.QUVVAT;
  const model=document.getElementById("heroModel");
+ model.classList.toggle("nova",selectedHero==="NOVA");
+ model.classList.toggle("quvvat",selectedHero==="QUVVAT");
+ model.classList.toggle("titan",selectedHero==="TITAN");
+ model.classList.toggle("phantom",selectedHero==="PHANTOM");
+ model.classList.remove("secret");
  model.style.setProperty("--heroColor",h.color);
  model.style.setProperty("--heroDark",h.dark);
  document.getElementById("showcaseName").textContent=selectedHero;
@@ -352,6 +450,22 @@ function updateHeroShowcase(){
  document.getElementById("heroGlow").style.background="radial-gradient(circle,"+h.color+"55,"+h.color+"0c 48%,transparent 72%)";
  document.querySelector(".heroRing").style.borderColor=h.color+"88";
 }
+
+// Sir: qahramonni 5 marta bosing
+let secretTaps=0,secretTimer;
+document.getElementById("heroModel").addEventListener("click",function(){
+ clearTimeout(secretTimer);secretTimer=setTimeout(()=>secretTaps=0,1500);
+ if(++secretTaps<5)return;
+ secretTaps=0;this.classList.add("secret");
+ const r=this.getBoundingClientRect();
+ for(let i=0;i<30;i++){
+  const star=document.createElement("span");star.className="secretStar";star.textContent=["⭐","✨","💎"][i%3];
+  star.style.left=r.left+r.width/2+"px";star.style.top=r.top+r.height/2+"px";
+  star.style.setProperty("--x",(Math.random()-.5)*360+"px");star.style.setProperty("--y",(Math.random()-.5)*360+"px");
+  document.body.appendChild(star);setTimeout(()=>star.remove(),1700);
+ }
+ document.getElementById("showcaseSkill").textContent="🏆 SIR OCHILDI: LEGENDA!";
+});
 
 function normalizedPlayerId(){
  const raw=playerAccount&&playerAccount.id!=null?String(playerAccount.id).trim():"GUEST";
@@ -373,95 +487,54 @@ function applyCreatorPrivileges(){
 }
 
 /* MISSIYALAR TIZIMI — har bir Player ID uchun alohida saqlanadi */
-const dailyMissionPool=[
-  {id:'d_match1',title:'FIRST DROP',desc:'1 ta jangni yakunla',key:'matches',goal:1,coins:150,diamonds:0,xp:25},
-  {id:'d_match2',title:'ARENA REGULAR',desc:'2 ta jangni yakunla',key:'matches',goal:2,coins:250,diamonds:0,xp:40},
-  {id:'d_kill3',title:'BOT HUNTER',desc:'3 ta botni yeng',key:'kills',goal:3,coins:200,diamonds:0,xp:30},
-  {id:'d_kill5',title:'ELIMINATOR',desc:'5 ta botni yeng',key:'kills',goal:5,coins:300,diamonds:1,xp:45},
-  {id:'d_kill8',title:'DANGER ZONE',desc:'8 ta botni yeng',key:'kills',goal:8,coins:450,diamonds:1,xp:60},
-  {id:'d_win1',title:'VICTORY',desc:'1 ta g‘alaba qozon',key:'wins',goal:1,coins:350,diamonds:1,xp:50},
-  {id:'d_win2',title:'DOUBLE VICTORY',desc:'2 ta g‘alaba qozon',key:'wins',goal:2,coins:600,diamonds:2,xp:80},
-  {id:'d_match3',title:'BATTLE ADDICT',desc:'3 ta jangni yakunla',key:'matches',goal:3,coins:400,diamonds:1,xp:60},
-  {id:'d_kill10',title:'BOT BREAKER',desc:'10 ta botni yeng',key:'kills',goal:10,coins:600,diamonds:2,xp:80},
-  {id:'d_win1b',title:'CHAMPION DAY',desc:'yana 1 ta g‘alaba qozon',key:'wins',goal:1,coins:400,diamonds:1,xp:55},
-  {id:'d_kill4',title:'TARGET LOCK',desc:'4 ta botni yeng',key:'kills',goal:4,coins:250,diamonds:0,xp:35},
-  {id:'d_match1b',title:'QUICK MATCH',desc:'bitta jangni yakunla',key:'matches',goal:1,coins:120,diamonds:0,xp:20},
-  {id:'d_kill6',title:'SHARPSHOOTER',desc:'6 ta botni yeng',key:'kills',goal:6,coins:350,diamonds:1,xp:50},
-  {id:'d_win1c',title:'ARENA KING',desc:'1 ta g‘alaba qozon',key:'wins',goal:1,coins:400,diamonds:1,xp:60},
-  {id:'d_match2b',title:'WARRIOR',desc:'2 ta jangni yakunla',key:'matches',goal:2,coins:280,diamonds:0,xp:45}
-];
-const weeklyMissionPool=[
-  {id:'w_match3',title:'WEEKLY WARRIOR',desc:'3 ta jangni yakunla',key:'matches',goal:3,coins:700,diamonds:2,xp:100},
-  {id:'w_match5',title:'ARENA VETERAN',desc:'5 ta jangni yakunla',key:'matches',goal:5,coins:1100,diamonds:3,xp:150},
-  {id:'w_kill20',title:'BOT SLAYER',desc:'20 ta botni yeng',key:'kills',goal:20,coins:900,diamonds:3,xp:130},
-  {id:'w_kill30',title:'BOT LEGEND',desc:'30 ta botni yeng',key:'kills',goal:30,coins:1400,diamonds:5,xp:180},
-  {id:'w_kill40',title:'MASS ELIMINATION',desc:'40 ta botni yeng',key:'kills',goal:40,coins:1800,diamonds:6,xp:220},
-  {id:'w_win2',title:'WEEKLY CHAMPION',desc:'2 ta g‘alaba qozon',key:'wins',goal:2,coins:1200,diamonds:4,xp:160},
-  {id:'w_win3',title:'UNSTOPPABLE',desc:'3 ta g‘alaba qozon',key:'wins',goal:3,coins:1800,diamonds:6,xp:220},
-  {id:'w_match7',title:'BATTLE MARATHON',desc:'7 ta jangni yakunla',key:'matches',goal:7,coins:1600,diamonds:5,xp:200},
-  {id:'w_kill15',title:'HUNTER PRO',desc:'15 ta botni yeng',key:'kills',goal:15,coins:800,diamonds:2,xp:110},
-  {id:'w_win1',title:'FIRST CLASS',desc:'1 ta g‘alaba qozon',key:'wins',goal:1,coins:800,diamonds:3,xp:120}
-];
-const legendaryMissions=[
- {id:"perfect_survivor",title:"PERFECT SURVIVOR",desc:"HP umuman kamaytirmasdan jangni g‘alaba bilan tugat",key:"perfect",goal:1,coins:5000,diamonds:50,xp:1000},
- {id:"bot_destroyer",title:"BOT DESTROYER",desc:"Jami 1000 ta botni mag‘lub et",key:"kills",goal:1000,coins:10000,diamonds:100,xp:2500}
-];
+const missionDefinitions={
+ daily:[
+  {id:"daily_match",title:"BIRINCHI JANG",desc:"1 ta jangni yakunla",key:"matches",goal:1,coins:200,diamonds:0,xp:30},
+  {id:"daily_kills",title:"BOT OVCHISI",desc:"3 ta botni yeng",key:"kills",goal:3,coins:300,diamonds:1,xp:50},
+  {id:"daily_win",title:"G‘ALABA QOZON",desc:"1 ta jangda g‘alaba qozon",key:"wins",goal:1,coins:500,diamonds:2,xp:75}
+ ],
+ permanent:[
+  {id:"total_matches",title:"TAJRIBALI JANGCHI",desc:"Jami 5 ta jangni yakunla",key:"matches",goal:5,coins:1000,diamonds:2,xp:100},
+  {id:"total_kills",title:"ELITE OVCHI",desc:"Jami 10 ta botni yeng",key:"kills",goal:10,coins:1500,diamonds:5,xp:150},
+  {id:"total_wins",title:"CHEMPION",desc:"Jami 3 ta g‘alaba qozon",key:"wins",goal:3,coins:2500,diamonds:10,xp:300}
+ ]
+};
 let missionState=null;
 function missionStorageKey(){return "futureArenaMissions_"+normalizedPlayerId();}
 function todayMissionDate(){
  const d=new Date();
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-function currentMissionWeek(){
- const d=new Date();d.setHours(0,0,0,0);
- const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-function emptyMissionProgress(){return {matches:0,kills:0,wins:0,perfect:0};}
-function missionSeed(seed){
- let h=2166136261;
- for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}
- return function(){h+=0x6D2B79F5;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
-}
-function pickMissionSet(pool,count,seed){
- const rand=missionSeed(seed),copy=pool.slice();
- for(let i=copy.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
- return copy.slice(0,count);
-}
+function emptyMissionProgress(){return {matches:0,kills:0,wins:0};}
 function loadMissions(){
- const today=todayMissionDate(),week=currentMissionWeek();
- let saved={};
- try{saved=JSON.parse(localStorage.getItem(missionStorageKey())||"{}")||{};}catch(e){}
- const oldPermanent=saved.permanent||{};
- missionState={
-  daily:saved.daily&&saved.daily.date===today?saved.daily:{date:today,ids:pickMissionSet(dailyMissionPool,10,normalizedPlayerId()+today).map(m=>m.id),progress:emptyMissionProgress(),claimed:{}},
-  weekly:saved.weekly&&saved.weekly.week===week?saved.weekly:{week,ids:pickMissionSet(weeklyMissionPool,5,normalizedPlayerId()+week).map(m=>m.id),progress:emptyMissionProgress(),claimed:{}},
-  legendary:saved.legendary||{progress:{perfect:0,kills:0},claimed:{}}
- };
- for(const group of ["daily","weekly"]){
-  missionState[group].progress={...emptyMissionProgress(),...(missionState[group].progress||{})};
-  missionState[group].claimed=missionState[group].claimed||{};
-  if(!Array.isArray(missionState[group].ids)){
-   missionState[group].ids=(group==="daily"?pickMissionSet(dailyMissionPool,10,normalizedPlayerId()+today):pickMissionSet(weeklyMissionPool,5,normalizedPlayerId()+week)).map(m=>m.id);
-  }
+ const today=todayMissionDate();
+ try{
+  const saved=JSON.parse(localStorage.getItem(missionStorageKey())||"{}");
+  missionState={
+   daily:saved.daily&&saved.daily.date===today?saved.daily:{date:today,progress:emptyMissionProgress(),claimed:{}},
+   permanent:saved.permanent||{progress:emptyMissionProgress(),claimed:{}}
+  };
+  missionState.daily.progress={...emptyMissionProgress(),...(missionState.daily.progress||{})};
+  missionState.daily.claimed=missionState.daily.claimed||{};
+  missionState.permanent.progress={...emptyMissionProgress(),...(missionState.permanent.progress||{})};
+  missionState.permanent.claimed=missionState.permanent.claimed||{};
+ }catch(e){
+  missionState={
+   daily:{date:today,progress:emptyMissionProgress(),claimed:{}},
+   permanent:{progress:emptyMissionProgress(),claimed:{}}
+  };
  }
- missionState.legendary.progress={perfect:0,kills:0,...(missionState.legendary.progress||{})};
- missionState.legendary.claimed=missionState.legendary.claimed||{};
  saveMissions();
 }
 function saveMissions(){
  if(!missionState)return;
- try{localStorage.setItem(missionStorageKey(),JSON.stringify(missionState));}catch(e){}
+ try{localStorage.setItem(missionStorageKey(),JSON.stringify(missionState))}catch(e){}
 }
 function addMissionProgress(type,amount=1){
  if(!missionState)loadMissions();
- if(!["matches","kills","wins","perfect"].includes(type))return;
- if(type!=="perfect"){
-  missionState.daily.progress[type]=(Number(missionState.daily.progress[type])||0)+amount;
-  missionState.weekly.progress[type]=(Number(missionState.weekly.progress[type])||0)+amount;
- }
- if(type==="kills")missionState.legendary.progress.kills=(Number(missionState.legendary.progress.kills)||0)+amount;
- if(type==="perfect")missionState.legendary.progress.perfect=1;
+ if(!["matches","kills","wins"].includes(type))return;
+ missionState.daily.progress[type]=(Number(missionState.daily.progress[type])||0)+amount;
+ missionState.permanent.progress[type]=(Number(missionState.permanent.progress[type])||0)+amount;
  saveMissions();
 }
 function openMissions(){
@@ -476,52 +549,38 @@ function openMissions(){
     ?`<button onclick="claimMission('${m.id}','${group}')" style="width:100%;margin-top:9px;background:#075b4c">🎁 MUKOFOTNI OLISH</button>`
     :'<button disabled style="width:100%;margin-top:9px">🔒 DAVOM ET</button>';
   return `<div class="achievement ${done?"done":""}" style="text-align:left;margin:9px 0;padding:12px">
-   <strong>${done?"✅":"🎯"} ${m.title}</strong><p style="margin:7px 0">${m.desc}</p>
+   <strong>${done?"✅":"🎯"} ${m.title}</strong>
+   <p style="margin:7px 0">${m.desc}</p>
    <div style="height:8px;background:#142b3d;border-radius:8px;overflow:hidden"><div style="height:100%;width:${progress/m.goal*100}%;background:#20eaff"></div></div>
    <small>${progress} / ${m.goal} &nbsp; · &nbsp; ${reward}</small>${action}
   </div>`;
  };
- const makeLegendary=(m)=>{
-  const state=missionState.legendary,progress=Math.min(m.goal,Number(state.progress[m.key])||0);
-  const done=progress>=m.goal,claimed=!!state.claimed[m.id];
-  const reward=`🪙 ${m.coins.toLocaleString("en-US")} &nbsp; 💎 ${m.diamonds} &nbsp; ⭐ ${m.xp} XP`;
-  const action=claimed?'<button disabled style="width:100%;margin-top:9px">✅ OLINDI</button>':done
-   ?`<button onclick="claimMission('${m.id}','legendary')" style="width:100%;margin-top:9px;background:#075b4c">🎁 LEGENDARY MUKOFOTNI OLISH</button>`
-   :'<button disabled style="width:100%;margin-top:9px">🔒 DAVOM ET</button>';
-  return `<div class="achievement ${done?"done":""}" style="text-align:left;margin:10px 0;padding:13px;border:1px solid #b66cff;background:#211633">
-   <strong style="color:#d8a5ff">👑 LEGENDARY · ${m.title}</strong><p style="margin:7px 0">${m.desc}</p>
-   <div style="height:9px;background:#142b3d;border-radius:8px;overflow:hidden"><div style="height:100%;width:${progress/m.goal*100}%;background:#bd78ff"></div></div>
-   <small>${progress.toLocaleString("en-US")} / ${m.goal.toLocaleString("en-US")} &nbsp; · &nbsp; ${reward}</small>${action}
-  </div>`;
- };
- const daily=missionState.daily.ids.map(id=>dailyMissionPool.find(m=>m.id===id)).filter(Boolean);
- const weekly=missionState.weekly.ids.map(id=>weeklyMissionPool.find(m=>m.id===id)).filter(Boolean);
+ const dailyHtml=missionDefinitions.daily.map(m=>makeCard(m,"daily")).join("");
+ const permanentHtml=missionDefinitions.permanent.map(m=>makeCard(m,"permanent")).join("");
  showSub("🎯 MISSIYALAR",`
-  <p style="color:#20eaff;font-weight:bold">📅 DAILY MISSIONS · 10 TA</p>
-  <p style="font-size:11px;color:#9db8ca">Har kuni 10 ta tasodifiy missiya yangilanadi · ${missionState.daily.date}</p>
-  ${daily.map(m=>makeCard(m,"daily")).join("")}
+  <p style="color:#20eaff;font-weight:bold">📅 KUNLIK MISSIYALAR</p>
+  <p style="font-size:11px;color:#9db8ca">Har kuni yangilanadi · ${missionState.daily.date}</p>
+  ${dailyHtml}
   <hr style="border-color:#24516a;margin:18px 0">
-  <p style="color:#20eaff;font-weight:bold">🗓 WEEKLY MISSIONS · 5 TA</p>
-  <p style="font-size:11px;color:#9db8ca">Har hafta 5 ta tasodifiy missiya yangilanadi · ${missionState.weekly.week}</p>
-  ${weekly.map(m=>makeCard(m,"weekly")).join("")}
-  <hr style="border-color:#b66cff;margin:18px 0">
-  <p style="color:#d8a5ff;font-weight:bold">👑 LEGENDARY MISSIONS · 2 TA</p>
-  <p style="font-size:11px;color:#c5a9df">Doimiy missiyalar — progress hech qachon yo‘qolmaydi.</p>
-  ${legendaryMissions.map(makeLegendary).join("")}
+  <p style="color:#20eaff;font-weight:bold">🏆 DOIMIY MISSIYALAR</p>
+  <p style="font-size:11px;color:#9db8ca">Bu missiyalar qayta tiklanmaydi</p>
+  ${permanentHtml}
  `);
 }
 function claimMission(id,group){
  if(!missionState)loadMissions();
- const definitions=group==="daily"?dailyMissionPool:group==="weekly"?weeklyMissionPool:group==="legendary"?legendaryMissions:null;
- if(!definitions)return;
- const mission=definitions.find(m=>m.id===id);
+ if(group!=="daily"&&group!=="permanent")return;
+ const mission=missionDefinitions[group].find(m=>m.id===id);
  if(!mission)return;
  const state=missionState[group];
- if(!state||state.claimed[id]||(Number(state.progress[mission.key])||0)<mission.goal)return;
+ if(state.claimed[id]||(Number(state.progress[mission.key])||0)<mission.goal)return;
  state.claimed[id]=true;
  saveMissions();
- addCoins(mission.coins);addDiamonds(mission.diamonds);addXP(mission.xp);
- saveProfile();updateProfile();openMissions();
+ addCoins(mission.coins);
+ addDiamonds(mission.diamonds);
+ addXP(mission.xp);
+ saveProfile();
+ openMissions();
 }
 
 function loadProfile(){
@@ -873,7 +932,7 @@ function update(){
 }
 function endGame(win){
  if(gameOver)return;
- gameOver=true;running=false;firing=false;profile.matches++;profile.eliminations+=score;addMissionProgress("matches");if(win){addMissionProgress("wins");if(player&&player.hp>=100)addMissionProgress("perfect");}
+ gameOver=true;running=false;firing=false;profile.matches++;profile.eliminations+=score;addMissionProgress("matches");if(win)addMissionProgress("wins");
  const coinReward=100+(score*25)+(win?100:0);addCoins(coinReward);
  if(win){profile.wins++;addDiamonds(2);addXP(100)}else addXP(25+score*10);
  saveProfile();updateProfile();
@@ -917,7 +976,9 @@ function drawCharacter(e,isBot=false){
  if(!isBot)angle=e.aimAngle;
  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(angle);
  ctx.fillStyle="#02081299";ctx.beginPath();ctx.ellipse(0,12,23,12,0,0,Math.PI*2);ctx.fill();
- if(titan){
+ if(hero==="PHANTOM"){
+  ctx.fillStyle=color+"99";ctx.beginPath();ctx.moveTo(-13,4);ctx.lineTo(-15,28+swing);ctx.lineTo(-6,19);ctx.lineTo(0,30-swing);ctx.lineTo(6,19);ctx.lineTo(15,28+swing);ctx.lineTo(13,4);ctx.fill();
+ }else if(titan){
   rr(-13,8+swing,10,16,3,"#718392");rr(3,8-swing,10,16,3,"#718392");
   rr(-17,22+swing,15,6,2,"#1b2b3a");rr(2,22-swing,15,6,2,"#1b2b3a");
  }else{
@@ -929,23 +990,45 @@ function drawCharacter(e,isBot=false){
  rr(-13,-13,26,29,7,titan?"#586b7a":dark);
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(-13,-13,26,29);
  rr(-9,-10,18,18,4,titan?"#8295a5":dark);
+ if(nova){
+  ctx.strokeStyle="#57ff9b";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-8,-10);ctx.lineTo(-4,-3);ctx.lineTo(0,-1);ctx.lineTo(4,-3);ctx.lineTo(8,-10);ctx.stroke();
+  ctx.fillStyle="#b8ffe0";ctx.beginPath();ctx.arc(0,-3,2.5,0,Math.PI*2);ctx.fill();
+ }
  if(titan){
   rr(-11,-31,22,23,5,"#718493");ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(-11,-31,22,23);
   rr(-8,-27,16,9,2,"#172b3b");
   ctx.shadowBlur=12;ctx.shadowColor=color;ctx.fillStyle=color;ctx.fillRect(-6,-24,4,3);ctx.fillRect(3,-24,4,3);ctx.shadowBlur=0;
  }else if(human){
-  ctx.fillStyle=nova?"#d9a582":"#d6a080";ctx.beginPath();ctx.arc(0,-20,10,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=nova?"#244634":"#172b40";
-  ctx.beginPath();ctx.arc(0,-23,10,Math.PI,Math.PI*2);ctx.lineTo(10,-18);ctx.lineTo(5,-21);ctx.lineTo(0,-18);ctx.lineTo(-6,-20);ctx.lineTo(-10,-17);ctx.closePath();ctx.fill();
-  ctx.fillStyle="white";ctx.beginPath();ctx.arc(-4,-20,2,0,7);ctx.arc(4,-20,2,0,7);ctx.fill();
-  ctx.fillStyle="#172b40";ctx.beginPath();ctx.arc(-3,-20,1,0,7);ctx.arc(5,-20,1,0,7);ctx.fill();
-  ctx.strokeStyle="#49352c";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-7,-24);ctx.lineTo(-2,-24);ctx.moveTo(2,-24);ctx.lineTo(7,-24);ctx.stroke();
+  if(nova){
+   // Nova: qiz bola, uzun binafsha soch
+   const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+   ctx.fillStyle="#8a4dff";ctx.beginPath();ctx.moveTo(4,-33);ctx.quadraticCurveTo(24,-36,19,-4);ctx.quadraticCurveTo(10,-12,8,-22);ctx.fill();
+   oval(0,-22,13,14,"#8a4dff");rr(-13,-22,5,15,2,"#8a4dff");rr(8,-22,5,15,2,"#8a4dff");
+   oval(0,-19,9,10,"#f7c9aa");
+   ctx.fillStyle="#8a4dff";ctx.beginPath();ctx.moveTo(-10,-21);ctx.quadraticCurveTo(-10,-34,2,-32);ctx.quadraticCurveTo(11,-31,10,-21);ctx.quadraticCurveTo(3,-23,2,-28);ctx.quadraticCurveTo(-3,-22,-10,-21);ctx.fill();
+   oval(-4,-19,1.8,2.2,"#1b7f63");oval(4,-19,1.8,2.2,"#1b7f63");
+   ctx.strokeStyle="#b34d6b";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-3,-13);ctx.quadraticCurveTo(0,-11,3,-13);ctx.stroke();
+   oval(10,-30,2.5,3,"#57ff9b");
+  }else{
+   // Quvvat: realroq yuz
+   const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+   const skin=ctx.createLinearGradient(-9,0,9,0);skin.addColorStop(0,"#e8b48c");skin.addColorStop(1,"#935f43");
+   rr(-4,-15,8,6,2,skin);oval(-9,-20,2,3,"#c88f68");oval(9,-20,2,3,"#c88f68");oval(0,-20,9,11,skin);
+   ctx.fillStyle="#1c1512";ctx.beginPath();ctx.moveTo(-9,-20);ctx.quadraticCurveTo(-13,-34,0,-33);ctx.quadraticCurveTo(13,-35,9,-20);ctx.lineTo(7,-27);ctx.quadraticCurveTo(0,-25,-7,-27);ctx.fill();
+   oval(-3.5,-21,2,1.2,"#f4efe9");oval(3.5,-21,2,1.2,"#f4efe9");oval(-3.5,-21,1,1,"#3b2a1e");oval(3.5,-21,1,1,"#3b2a1e");
+   ctx.strokeStyle="#2a1c15";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-6,-23.5);ctx.lineTo(-2,-23.5);ctx.moveTo(2,-23.5);ctx.lineTo(6,-23.5);ctx.moveTo(-3,-13.5);ctx.lineTo(3,-13.5);ctx.stroke();
+  }
  }else{
-  ctx.fillStyle="#29213e";ctx.beginPath();ctx.moveTo(-10,-20);ctx.lineTo(-9,-28);ctx.lineTo(-3,-32);ctx.lineTo(7,-29);ctx.lineTo(11,-21);ctx.lineTo(8,-10);ctx.lineTo(-7,-10);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
-  ctx.shadowBlur=12;ctx.shadowColor=color;ctx.fillStyle="#e3bdff";ctx.fillRect(1,-23,8,5);ctx.shadowBlur=0;
+  ctx.shadowBlur=14;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-22,14,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="#160a2b";ctx.beginPath();ctx.ellipse(0,-21,9,11,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(-7,-25);ctx.lineTo(-1,-22);ctx.lineTo(-6,-20);ctx.moveTo(7,-25);ctx.lineTo(1,-22);ctx.lineTo(6,-20);ctx.fill();
  }
- ctx.strokeStyle=titan?"#8598a8":"#d19a78";ctx.lineWidth=7;
+ if(hero==="TITAN"){
+  rr(-22,-15,11,11,3,"#9fb2c0");rr(11,-15,11,11,3,"#9fb2c0");
+  ctx.shadowBlur=10;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-1,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillRect(-1,-37,2,7);
+ }
+ ctx.strokeStyle=titan?"#8598a8":hero==="PHANTOM"?color:"#d19a78";ctx.lineWidth=7;
  ctx.beginPath();ctx.moveTo(-11,-8);ctx.lineTo(-16,-1);ctx.moveTo(11,-8);ctx.lineTo(16,-1);ctx.stroke();
  rr(8,-5,28,8,2,"#263d50");rr(28,-4,11,6,2,weapons[selectedWeapon].color);
  ctx.restore();
