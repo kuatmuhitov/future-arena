@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FUTURE ARENA 5.6</title>
+<script>
+/* xotira yopiq (sandbox) oynada o‘yin ishlashda davom etishi uchun vaqtinchalik xotira */
+try{window.localStorage.getItem("test")}catch(e){
+ const memory={};
+ Object.defineProperty(window,"localStorage",{configurable:true,value:{
+  getItem:k=>k in memory?memory[k]:null,
+  setItem:(k,v)=>{memory[k]=String(v)},
+  removeItem:k=>{delete memory[k]}
+ }});
+}
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#050b16;color:#eafaff;font-family:Arial,sans-serif;overflow:hidden}
