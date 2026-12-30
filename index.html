@@ -2181,33 +2181,86 @@ drawCharacter=function(e,isBot=false){
  ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText(t.name,e.x,e.y-92);ctx.restore();
 };
 
-/* SKINLAR: qahramon rangi */
-const SKINS={default:{name:"ODDIY",price:0},gold:{name:"OLTIN",price:3000,color:"#ffd84d",dark:"#8a6a0c"},ruby:{name:"YOQUT",price:2000,color:"#ff4f7b",dark:"#8f163a"}};
-const baseColors=Object.fromEntries(Object.entries(heroData).map(([n,h])=>[n,{color:h.color,dark:h.dark}]));
-function applySkin(){
- const skin=SKINS[profile.skin]||SKINS.default;
- for(const [n,h] of Object.entries(heroData))Object.assign(h,skin.color?{color:skin.color,dark:skin.dark}:baseColors[n]);
+/* SKINLAR: har bir qahramonga alohida kiyim */
+const OUTFITS={
+ QUVVAT:{name:"SAMURAY",price:3000,art:`<g stroke="#ffd36a" stroke-width="1.5" stroke-linejoin="round">
+ <path d="M36 72L58 64L72 80L87 64L109 72L100 142H45Z" fill="#a3182b"/><path d="M48 92H97M46 108H99M46 124H99" fill="none"/>
+ <path d="M18 68L45 60L42 96L15 92ZM127 68L100 60L103 96L130 92Z" fill="#7c0f20"/>
+ <path d="M47 140H98L112 178L86 172L72 150L59 172L33 178Z" fill="#8a1225"/>
+ <path d="M47 30Q50 4 72 4Q95 4 98 30L90 27Q72 16 55 27Z" fill="#7c0f20"/><path d="M58 14L40 0L64 8M86 14L105 0L80 8" fill="#ffd36a"/>
+ <path d="M115 30L140 190" stroke="#dfe8ee" stroke-width="4"/></g>`},
+ PHANTOM:{name:"TULKI RUHI",price:3500,art:`<g stroke="#fff" stroke-width="1.5" stroke-linejoin="round">
+ <path d="M108 140Q150 130 138 86Q128 108 112 108ZM37 140Q-5 130 7 86Q17 108 33 108Z" fill="#ff8a3d"/>
+ <path d="M38 8L55 32H90L107 8L104 54Q92 84 72 96Q53 84 41 54Z" fill="#fff6ec"/>
+ <path d="M43 17L53 33L44 40ZM102 17L92 33L101 40Z" fill="#e5383b" stroke="none"/>
+ <path d="M50 50L66 56L52 61ZM95 50L79 56L93 61Z" fill="#c1121f" stroke="none"/><circle cx="72" cy="80" r="4" fill="#201010" stroke="none"/>
+ <path d="M50 112Q72 128 94 112" fill="none" stroke="#e5383b" stroke-width="6"/><circle cx="72" cy="126" r="7" fill="#ffd36a"/></g>`},
+ TITAN:{name:"AJDAR ZIRHI",price:5000,art:`<g stroke="#d7ff5a" stroke-width="2" stroke-linejoin="round">
+ <path d="M32 66Q0 20 2 100L14 84L20 112L34 92ZM113 66Q145 20 143 100L131 84L125 112L111 92Z" fill="#14532d"/>
+ <path d="M32 66H113L104 126L72 150L41 126Z" fill="#1f7a46"/><path d="M50 82Q72 94 95 82M52 100Q72 112 93 100M57 118Q72 128 88 118" fill="none"/>
+ <path d="M50 24L62 12H83L95 24L92 52L72 68L53 52Z" fill="#1f7a46"/><path d="M54 18L40 0L66 12M91 18L105 0L79 12M72 12V0" fill="#f4f1d0"/>
+ <path d="M57 32L70 38L58 41ZM88 32L75 38L87 41Z" fill="#ff3b30" stroke="none"/><path d="M62 52L66 58L70 52L74 58L78 52L82 58" fill="none" stroke="#fff"/></g>`},
+ NOVA:{name:"KOSMOS MALIKASI",price:4000,art:`<g stroke="#ffd1f3" stroke-width="3" stroke-linejoin="round">
+ <path d="M126 168L80 330L130 300ZM194 168L240 330L190 300Z" fill="#3b1d6e"/>
+ <path d="M128 160Q160 148 192 160L180 225L226 330Q160 355 94 330L140 225Z" fill="#5b2a9d"/><path d="M140 226H180" stroke-width="7"/>
+ <path d="M128 52L138 20L150 42L160 8L170 42L182 20L192 52Q160 40 128 52Z" fill="#ffd84d"/><circle cx="160" cy="40" r="6" fill="#ff5fb0"/>
+ <g fill="#fff" stroke="none"><circle cx="140" cy="270" r="4"/><circle cx="185" cy="295" r="5"/><circle cx="160" cy="320" r="3"/><circle cx="125" cy="315" r="3"/><circle cx="175" cy="250" r="3"/></g></g>`}
+};
+const ART={QUVVAT:".quvvatArt",PHANTOM:".phantomArt",TITAN:".titanArt",NOVA:".novaArt"};
+for(const [name,o] of Object.entries(OUTFITS)){
+ const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+ g.innerHTML=o.art;g.classList.add("outfit");g.style.display="none";
+ document.querySelector(ART[name]).appendChild(g);
 }
-const showcaseBeforeSkin=updateHeroShowcase;
-updateHeroShowcase=function(){applySkin();showcaseBeforeSkin()};
-function chooseSkin(id){
- const skin=SKINS[id],have={default:true,...profile.skins};
- if(!have[id]){
-  if(profile.coins<skin.price){alert("COIN yetarli emas!");return}
-  profile.coins-=skin.price;have[id]=true;profile.skins=have;
- }
- profile.skin=id;saveProfile();updateProfile();updateHeroShowcase();openHeroes();
+const wearing=name=>!!(profile.wear||{})[name]&&!!(profile.outfits||{})[name];
+const showcaseBeforeOutfit=updateHeroShowcase;
+updateHeroShowcase=function(){
+ showcaseBeforeOutfit();
+ for(const name in OUTFITS)document.querySelector(ART[name]+" .outfit").style.display=wearing(name)?"":"none";
+};
+function chooseOutfit(name){
+ const o=OUTFITS[name];
+ if(!(profile.outfits||{})[name]){
+  if(profile.coins<o.price){alert("COIN yetarli emas!");return}
+  profile.coins-=o.price;profile.outfits={...profile.outfits,[name]:true};
+  profile.wear={...profile.wear,[name]:true};
+ }else profile.wear={...profile.wear,[name]:!wearing(name)};
+ saveProfile();updateProfile();updateHeroShowcase();openHeroes();
 }
-const heroesBeforeSkin=openHeroes;
+const heroesBeforeOutfit=openHeroes;
 openHeroes=function(){
- heroesBeforeSkin();
- const box=document.createElement("div");box.className="shopInfo";box.innerHTML="<h3>🎨 SKINLAR</h3>";
- for(const [id,skin] of Object.entries(SKINS)){
-  const b=document.createElement("button"),have=id==="default"||(profile.skins||{})[id];
-  b.textContent=skin.name+((profile.skin||"default")===id?" ✓":have?"":" — "+skin.price+" COIN");
-  b.onclick=()=>chooseSkin(id);box.appendChild(b);
+ heroesBeforeOutfit();
+ const box=document.createElement("div");box.className="shopInfo";box.innerHTML="<h3>👘 SKINLAR</h3>";
+ for(const [name,o] of Object.entries(OUTFITS)){
+  const b=document.createElement("button"),have=(profile.outfits||{})[name];
+  b.textContent=name+": "+o.name+(wearing(name)?" ✓ KIYILGAN":have?" · KIYISH":" — "+o.price+" COIN");
+  b.disabled=!profile.unlockedHeroes[name];b.onclick=()=>chooseOutfit(name);box.appendChild(b);
  }
  document.getElementById("subContent").appendChild(box);
+};
+/* jang paytidagi kiyim */
+const characterBeforeOutfit=drawCharacter;
+drawCharacter=function(e,isBot=false){
+ characterBeforeOutfit(e,isBot);
+ if(isBot||!wearing(selectedHero))return;
+ const poly=(color,...p)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.closePath();ctx.fill()};
+ ctx.save();ctx.translate(e.x,e.y);if(ghost>0)ctx.globalAlpha=.35;
+ if(selectedHero==="QUVVAT"){
+  poly("#a3182b",-13,-12,13,-12,15,16,-15,16);poly("#7c0f20",-11,-27,-8,-35,8,-35,11,-27);
+  poly("#ffd36a",-6,-33,-16,-43,-2,-35);poly("#ffd36a",6,-33,16,-43,2,-35);
+ }else if(selectedHero==="PHANTOM"){
+  poly("#fff6ec",-11,-37,-5,-29,5,-29,11,-37,10,-18,0,-8,-10,-18);
+  poly("#c1121f",-7,-22,-1,-20,-6,-18);poly("#c1121f",7,-22,1,-20,6,-18);
+ }else if(selectedHero==="TITAN"){
+  poly("#14532d",-13,-10,-30,-26,-26,6);poly("#14532d",13,-10,30,-26,26,6);
+  poly("#1f7a46",-13,-13,13,-13,11,14,-11,14);poly("#1f7a46",-12,-31,12,-31,8,-12,-8,-12);
+  poly("#f4f1d0",-10,-30,-17,-44,-3,-31);poly("#f4f1d0",10,-30,17,-44,3,-31);
+  poly("#ff3b30",-7,-25,-2,-22,-7,-20);poly("#ff3b30",7,-25,2,-22,7,-20);
+ }else{
+  poly("#5b2a9d",-12,-10,12,-10,21,24,-21,24);
+  poly("#ffd84d",-9,-32,-7,-43,-3,-35,0,-47,3,-35,7,-43,9,-32);
+ }
+ ctx.restore();
 };
 
 /* HAFTALIK TOPSHIRIQ: 30 ta bot */
