@@ -2127,6 +2127,107 @@ drawCity=function(){
  });
 };
 
+/* TELEGRAM: token yozmasdan avtomatik kirish */
+const tgData=()=>window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData||"";
+async function tgPost(path,token){
+ const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch(ACCOUNT_API+path,{method:"POST",headers,body:JSON.stringify({init_data:tgData()})});
+ if(!response.ok)throw new Error("Telegram kirish: "+response.status);
+ return response.json();
+}
+const restoreBeforeTelegram=restoreAccount;
+restoreAccount=async function(){
+ if(tgData()&&!localStorage.getItem("futureArenaToken")){
+  try{localStorage.setItem("futureArenaToken",(await tgPost("/api/telegram-login")).token)}catch(e){}
+ }
+ return restoreBeforeTelegram();
+};
+const connectBeforeTelegram=connectAccount;
+connectAccount=async function(){
+ await connectBeforeTelegram();
+ const token=localStorage.getItem("futureArenaToken");
+ if(tgData()&&playerAccount&&token)tgPost("/api/telegram-link",token).catch(()=>{});
+};
+
+/* 3 XIL BOSS: daraja bo‘yicha navbat bilan */
+const BOSS_TYPES=[{name:"TEMIR BOSS",color:"#ff526d"},{name:"MUZ BOSS",color:"#6fe0ff"},{name:"OLOV BOSS",color:"#ff8a1a"}];
+const spawnBeforeKinds=spawnBoss;
+spawnBoss=function(){spawnBeforeKinds();const b=bots[bots.length-1];b.kind=(stageOf()-1)%3;b.special=0};
+let frozen=0;
+const startBeforeKinds=startGame;
+startGame=function(...args){frozen=0;return startBeforeKinds.apply(this,args)};
+const updateBeforeKinds=update;
+update=function(){
+ const slow=frozen>0,speed=slow&&player.speed;
+ if(slow)player.speed=speed*.55;
+ updateBeforeKinds();
+ if(slow)player.speed=speed;
+ if(!running||gameOver||countdown>0)return;
+ if(frozen>0)frozen--;
+ bots.forEach(b=>{
+  if(!b.boss||b.hp<=0||bossWarning>0||ghost>0||++b.special<300)return;
+  b.special=0;
+  if(b.kind===1&&dist(b,player)<320){frozen=150;effects.push({x:b.x,y:b.y,r:10,max:320,color:"#6fe0ff"})}
+  if(b.kind===2)for(let i=0;i<10;i++){const a=i*Math.PI/5;enemyShots.push({x:b.x+Math.cos(a)*45,y:b.y+Math.sin(a)*45,vx:Math.cos(a)*3.5,vy:Math.sin(a)*3.5,life:120,dmg:8})}
+ });
+};
+const characterBeforeKinds=drawCharacter;
+drawCharacter=function(e,isBot=false){
+ characterBeforeKinds(e,isBot);
+ if(!e.boss)return;
+ const t=BOSS_TYPES[e.kind||0];
+ ctx.save();ctx.strokeStyle=ctx.fillStyle=t.color;ctx.lineWidth=4;
+ ctx.beginPath();ctx.arc(e.x,e.y,72,0,Math.PI*2);ctx.stroke();
+ ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText(t.name,e.x,e.y-92);ctx.restore();
+};
+
+/* SKINLAR: qahramon rangi */
+const SKINS={default:{name:"ODDIY",price:0},gold:{name:"OLTIN",price:3000,color:"#ffd84d",dark:"#8a6a0c"},ruby:{name:"YOQUT",price:2000,color:"#ff4f7b",dark:"#8f163a"}};
+const baseColors=Object.fromEntries(Object.entries(heroData).map(([n,h])=>[n,{color:h.color,dark:h.dark}]));
+function applySkin(){
+ const skin=SKINS[profile.skin]||SKINS.default;
+ for(const [n,h] of Object.entries(heroData))Object.assign(h,skin.color?{color:skin.color,dark:skin.dark}:baseColors[n]);
+}
+const showcaseBeforeSkin=updateHeroShowcase;
+updateHeroShowcase=function(){applySkin();showcaseBeforeSkin()};
+function chooseSkin(id){
+ const skin=SKINS[id],have={default:true,...profile.skins};
+ if(!have[id]){
+  if(profile.coins<skin.price){alert("COIN yetarli emas!");return}
+  profile.coins-=skin.price;have[id]=true;profile.skins=have;
+ }
+ profile.skin=id;saveProfile();updateProfile();updateHeroShowcase();openHeroes();
+}
+const heroesBeforeSkin=openHeroes;
+openHeroes=function(){
+ heroesBeforeSkin();
+ const box=document.createElement("div");box.className="shopInfo";box.innerHTML="<h3>🎨 SKINLAR</h3>";
+ for(const [id,skin] of Object.entries(SKINS)){
+  const b=document.createElement("button"),have=id==="default"||(profile.skins||{})[id];
+  b.textContent=skin.name+((profile.skin||"default")===id?" ✓":have?"":" — "+skin.price+" COIN");
+  b.onclick=()=>chooseSkin(id);box.appendChild(b);
+ }
+ document.getElementById("subContent").appendChild(box);
+};
+
+/* HAFTALIK TOPSHIRIQ: 30 ta bot */
+const weekId=()=>Math.floor((Date.now()/864e5+3)/7);
+function weekly(){if(!profile.weekly||profile.weekly.week!==weekId())profile.weekly={week:weekId(),kills:0,claimed:false};return profile.weekly}
+const endBeforeWeekly=endGame;
+endGame=function(win){if(gameOver)return;weekly().kills+=score;endBeforeWeekly(win)};
+function claimWeekly(){
+ const w=weekly();if(w.claimed||w.kills<30)return;
+ w.claimed=true;addCoins(3000);addDiamonds(10);openMissions();
+}
+const missionsBeforeWeekly=openMissions;
+openMissions=function(){
+ missionsBeforeWeekly();
+ const w=weekly(),box=document.createElement("div");box.className="achievement";
+ box.innerHTML="<strong>📆 HAFTALIK: 30 TA BOT</strong><p>"+Math.min(30,w.kills)+" / 30 · 🪙 3000 · 💎 10</p>";
+ const b=document.createElement("button");b.textContent=w.claimed?"✅ OLINDI":"🎁 OLISH";b.disabled=w.claimed||w.kills<30;b.onclick=claimWeekly;
+ box.appendChild(b);document.getElementById("subContent").prepend(box);
+};
+
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
 updateAccountUI();
