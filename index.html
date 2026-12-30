@@ -236,6 +236,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes secretFly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+.s31track{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.s31track .achievement{flex:0 0 190px;scroll-snap-align:start}
+</style>
 </head>
 <body>
 
@@ -260,11 +264,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="menuTitle">FUTURE ARENA</div>
   <p class="subtitle">BATTLE ARENA · VERSION 5.6</p>
 
-  <div class="seasonCard">
-   <strong>NEW SEASON</strong>
-   <div class="seasonNumber">SEASON 31</div>
-   <small>COMING SOON...</small>
-   <div class="seasonLock">🔒 LOCKED · YOPIQ</div>
+  <div class="seasonCard" role="button" tabindex="0" onclick="openSeason()" style="cursor:pointer;border-color:#7fe3ff;box-shadow:0 0 18px #49cfff66">
+   <strong>❄️ MUZ BO‘RONI</strong>
+   <div class="seasonNumber" style="color:#e9fbff">SEASON 31</div>
+   <small>YANGI YIL MAVSUMI</small>
+   <div class="seasonLock" id="s31Left">OCHIQ · BOSING</div>
   </div>
 
   <div class="heroShowcase">
@@ -496,6 +500,8 @@ function applyCreatorPrivileges(){
  profile.diamonds=999999999;
  profile.unlockedHeroes={...profile.unlockedHeroes};
  for(const name of Object.keys(heroData))profile.unlockedHeroes[name]=true;
+ /* Season 31 LEGEND: egasiga (ID0000004) bepul ochiq */
+ if(normalizedPlayerId()==="0000004"){profile.s31legend=true;profile.s31skins={QUVVAT:true,PHANTOM:true,TITAN:true,NOVA:true};}
 }
 
 /* MISSIYALAR TIZIMI — har bir Player ID uchun alohida saqlanadi */
@@ -1828,6 +1834,7 @@ async function syncPurchases(){
    if(done.includes(p.charge_id))continue;
    const pack=p.item==="legend_pack";
    for(const name of ["PHANTOM","TITAN","NOVA"])if(pack||p.item==="hero_"+name.toLowerCase())profile.unlockedHeroes[name]=true;
+   if(p.item==="season31_legend")profile.s31legend=true;
    if(pack||p.item==="coins_1000")profile.coins+=1000;
    if(pack||p.item==="diamonds_100")profile.diamonds+=100;
    done.push(p.charge_id);
@@ -2280,6 +2287,204 @@ openMissions=function(){
  const b=document.createElement("button");b.textContent=w.claimed?"✅ OLINDI":"🎁 OLISH";b.disabled=w.claimed||w.kills<30;b.onclick=claimWeekly;
  box.appendChild(b);document.getElementById("subContent").prepend(box);
 };
+
+/* SEASON 31: MUZ BO‘RONI */
+const S31_END=new Date("2027-02-01T00:00:00+05:00").getTime(),S31_PRICE=100;
+/* har daraja: [kerakli kill, free coin, free diamond, legend coin, legend diamond, legend skin] */
+const S31=[[0,300,0,1000,20,"QUVVAT"],[10,500,0,1500,25,null],[25,700,3,2000,30,"PHANTOM"],[45,900,5,2500,40,"TITAN"],[70,1200,8,3000,50,null],[100,2000,15,5000,100,"NOVA"]];
+const S31_SKINS={QUVVAT:"MUZ QIROLI",PHANTOM:"QUTB SHU’LASI",TITAN:"AYOZ KOLOSSI",NOVA:"QOR MALIKASI"};
+const S31_COLOR={QUVVAT:"#8ff0ff",PHANTOM:"#7dffc4",TITAN:"#b9d4ff",NOVA:"#ffc6ee"};
+const s31=()=>profile.s31||(profile.s31={kills:0,claimed:{}});
+const s31Wear=n=>!!(profile.s31legend&&(profile.s31skins||{})[n]&&(profile.s31on||{})[n]);
+function openSeason(){
+ const s=s31(),open=Date.now()<S31_END;
+ let html="<p>Kill yig‘ing va mukofot oling. Sizda: <b>"+s.kills+"</b> KILL</p>";
+ if(!profile.s31legend&&open)html+='<button onclick="buyWithStars(\'season31_legend\')" style="background:linear-gradient(90deg,#ffd84d,#ff9d2e);color:#231300;font-weight:900">👑 LEGEND OCHISH: '+S31_PRICE+' ⭐</button><p><small>4 ta afsonaviy skin, aura va katta mukofotlar</small></p>';
+ html+='<div class="s31track">';
+ S31.forEach(([need,fc,fd,lc,ld,skin],i)=>{
+  const btn=(type,locked)=>{const got=s.claimed[type+i];return '<button onclick="claimSeason('+i+',\''+type+'\')" '+(got||locked||s.kills<need?"disabled":"")+'>'+(got?"✅ OLINDI":locked?"🔒 LEGEND":s.kills<need?need+" KILL":"OLISH")+'</button>'};
+  html+='<div class="achievement"><strong>'+(i+1)+'-DARAJA · '+need+' KILL</strong><p>FREE: 🪙 '+fc+(fd?" · 💎 "+fd:"")+'</p>'+btn("f",false)+'<p style="color:#ffd84d">👑 LEGEND: 🪙 '+lc+' · 💎 '+ld+(skin?" · "+S31_SKINS[skin]+" ("+skin+")":"")+'</p>'+btn("l",!profile.s31legend)+'</div>';
+ });
+ html+='</div>';
+ if(profile.s31legend)for(const n in profile.s31skins||{})html+='<button onclick="toggleS31(\''+n+'\')">'+S31_SKINS[n]+(s31Wear(n)?" ✓ KIYILGAN":" · KIYISH")+'</button>';
+ showSub("❄️ SEASON 31: MUZ BO‘RONI",html);
+}
+function claimSeason(i,type){
+ const s=s31(),[need,fc,fd,lc,ld,skin]=S31[i],legend=type==="l";
+ if(s.claimed[type+i]||s.kills<need||(legend&&!profile.s31legend))return;
+ s.claimed[type+i]=true;
+ if(legend&&skin){profile.s31skins={...profile.s31skins,[skin]:true};profile.s31on={...profile.s31on,[skin]:true}}
+ addCoins(legend?lc:fc);addDiamonds(legend?ld:fd);updateHeroShowcase();playSound("win");openSeason();
+}
+function toggleS31(n){profile.s31on={...profile.s31on,[n]:!s31Wear(n)};saveProfile();updateHeroShowcase();openSeason()}
+const endBeforeS31=endGame;
+endGame=function(win){if(gameOver)return;if(Date.now()<S31_END)s31().kills+=score;endBeforeS31(win)};
+const showcaseBeforeS31=updateHeroShowcase;
+updateHeroShowcase=function(){
+ showcaseBeforeS31();
+ const m=document.getElementById("heroModel"),c=S31_COLOR[selectedHero];
+ m.style.filter=s31Wear(selectedHero)?"drop-shadow(0 0 8px "+c+") drop-shadow(0 0 22px "+c+")":"";
+ if(s31Wear(selectedHero))document.getElementById("showcaseName").textContent=S31_SKINS[selectedHero];
+};
+/* jangdagi legend ko‘rinish: muz plashi, toj, aura */
+const characterBeforeS31=drawCharacter;
+drawCharacter=function(e,isBot=false){
+ const on=!isBot&&s31Wear(selectedHero),c=S31_COLOR[selectedHero],t=Date.now()/1000;
+ const shape=(p,fill)=>{ctx.fillStyle=fill;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()};
+ if(on){
+  ctx.save();ctx.translate(e.x,e.y);if(ghost>0)ctx.globalAlpha=.35;
+  const g=ctx.createRadialGradient(0,8,4,0,8,46);g.addColorStop(0,c+"88");g.addColorStop(1,c+"00");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,8,46,0,7);ctx.fill();
+  const w=Math.sin(t*4)*4;shape([[-12,-12],[12,-12],[22+w,24],[0,18],[-22+w,24]],c+"cc");
+  ctx.restore();
+ }
+ characterBeforeS31(e,isBot);
+ if(!on)return;
+ ctx.save();ctx.translate(e.x,e.y);if(ghost>0)ctx.globalAlpha=.35;
+ ctx.shadowColor=c;ctx.shadowBlur=12;
+ shape([[-11,-32],[-12,-46],[-5,-38],[0,-52],[5,-38],[12,-46],[11,-32]],"#f2fdff");
+ for(let i=0;i<4;i++){const a=t*2+i*1.57;ctx.fillStyle=c;ctx.beginPath();ctx.arc(Math.cos(a)*28,Math.sin(a)*12+4,3,0,7);ctx.fill()}
+ ctx.restore();
+};
+/* yog‘ayotgan qor va sovuq tuman */
+const flakes=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()}));
+const drawBeforeS31=draw;
+draw=function(){
+ drawBeforeS31();
+ if(Date.now()>=S31_END)return;
+ ctx.save();ctx.fillStyle="#eefaff";
+ for(const f of flakes){f.y=(f.y+f.z*1.4)%H;f.x=(f.x+Math.sin(f.y/40)*.4+.3)%W;ctx.globalAlpha=.25+f.z*.4;ctx.beginPath();ctx.arc(f.x,f.y,f.z*2.2,0,7);ctx.fill()}
+ ctx.globalAlpha=1;const v=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.65);v.addColorStop(0,"#bfe8ff00");v.addColorStop(1,"#bfe8ff33");ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+ ctx.restore();
+};
+document.getElementById("s31Left").textContent=Date.now()<S31_END?"OCHIQ · "+Math.ceil((S31_END-Date.now())/864e5)+" KUN QOLDI":"MAVSUM TUGADI";
+
+/* TO‘LIQ TARJIMA: gap ichidagi bo‘laklar ham tarjima qilinadi */
+`-DARAJA OCHILDI!|=|-LEVEL UNLOCKED!|-Й УРОВЕНЬ ОТКРЫТ!
+-DARAJA|=|-TIER|-Й УРОВЕНЬ
+-kun: +|=|-day: +|-й день: +
+1 ta jangda g‘alaba qozon|=|Win 1 match|Победите в 1 бою
+1 ta jangni yakunla|=|Finish 1 match|Завершите 1 бой
+10 ta botni yengish|=|Defeat 10 bots|Победите 10 ботов
+3 ta botni yeng|=|Defeat 3 bots|Победите 3 ботов
+4 ta afsonaviy skin, aura va katta mukofotlar|=|4 legendary skins, aura and big rewards|4 легендарных скина, аура и крупные награды
+5 TA JANG|=|5 MATCHES|5 БОЁВ
+5 ta jangni yakunlash|=|Finish 5 matches|Завершите 5 боёв
+5-darajaga yetish|=|Reach level 5|Достигните 5 уровня
+DO‘KONDA|=|IN SHOP|В МАГАЗИНЕ
+AJDAR ZIRHI|=|DRAGON ARMOR|БРОНЯ ДРАКОНА
+AYOZ KOLOSSI|=|FROST COLOSSUS|ЛЕДЯНОЙ КОЛОСС
+KOSMOS MALIKASI|=|SPACE PRINCESS|КОСМИЧЕСКАЯ ПРИНЦЕССА
+TULKI RUHI|=|FOX SPIRIT|ДУХ ЛИСЫ
+SAMURAY|=|SAMURAI|САМУРАЙ
+MUZ QIROLI|=|ICE KING|ЛЕДЯНОЙ КОРОЛЬ
+QUTB SHU’LASI|=|AURORA|ПОЛЯРНОЕ СИЯНИЕ
+QOR MALIKASI|=|SNOW QUEEN|СНЕЖНАЯ КОРОЛЕВА
+Avval akkauntga ulaning.|=|Connect your account first.|Сначала подключите аккаунт.
+BATTLE ARENA · VERSION 5.6|=|=|БОЕВАЯ АРЕНА · ВЕРСИЯ 5.6
+BIRINCHI ELIMINATION|=|FIRST ELIMINATION|ПЕРВОЕ УСТРАНЕНИЕ
+BIRINCHI G‘ALABA|=|FIRST VICTORY|ПЕРВАЯ ПОБЕДА
+BIRINCHI JANG|=|FIRST BATTLE|ПЕРВЫЙ БОЙ
+BOT OVCHISI|=|BOT HUNTER|ОХОТНИК НА БОТОВ
+ELITE OVCHI|ELITA OVCHI|ELITE HUNTER|ЭЛИТНЫЙ ОХОТНИК
+TAJRIBALI JANGCHI|=|VETERAN FIGHTER|ОПЫТНЫЙ БОЕЦ
+CHEMPION|=|CHAMPION|ЧЕМПИОН
+Birinchi botni yengish|=|Defeat your first bot|Победите первого бота
+Birinchi g‘alaba|=|First victory|Первая победа
+Birinchi jangni yakunlash|=|Finish your first match|Завершите первый бой
+Jami 10 ta botni yeng|=|Defeat 10 bots in total|Победите всего 10 ботов
+Jami 3 ta g‘alaba qozon|=|Win 3 matches in total|Одержите всего 3 победы
+Jami 5 ta jangni yakunla|=|Finish 5 matches in total|Завершите всего 5 боёв
+G‘ALABA QOZON|=|WIN|ПОБЕДИТЕ
+Bu faylni rasm sifatida ochib bo‘lmadi.|=|Could not open this file as an image.|Не удалось открыть файл как картинку.
+COIN yetarli emas! Yana|=|Not enough coins! Need|Не хватает монет! Ещё
+COIN yetarli emas!|=|Not enough coins!|Не хватает монет!
+DIAMOND yetarli emas! Yana|=|Not enough diamonds! Need|Не хватает алмазов! Ещё
+COIN kerak.|=|more coins.|монет.
+DIAMOND kerak.|=|more diamonds.|алмазов.
+COIN|TANGA|COINS|МОНЕТЫ
+DIAMOND|OLMOS|DIAMONDS|АЛМАЗЫ
+ELIMINATIONS|YENGILGAN|ELIMINATIONS|УСТРАНЕНО
+ELIMINATION|YENGISH|ELIMINATION|УСТРАНЕНИЙ
+BOTS|BOTLAR|BOTS|БОТЫ
+BOT|=|BOT|БОТ
+KILL|KILL|KILLS|УБИЙСТВ
+ENERGY CANNON|ENERGIYA TO‘PI|ENERGY CANNON|ЭНЕРГОПУШКА
+ENERGY|ENERGIYA|ENERGY|ЭНЕРГИЯ
+PLASMA RIFLE|PLAZMA MILTIQ|PLASMA RIFLE|ПЛАЗМЕННАЯ ВИНТОВКА
+PLASMA|PLAZMA|PLASMA|ПЛАЗМА
+LASER GUN|LAZER QUROLI|LASER GUN|ЛАЗЕРНАЯ ПУШКА
+LASER|LAZER|LASER|ЛАЗЕР
+SHOTGUN|=|SHOTGUN|ДРОБОВИК
+CANNON|TO‘P|CANNON|ПУШКА
+MINIGUN|=|MINIGUN|МИНИГАН
+RAKETA|=|ROCKET|РАКЕТА
+FREE|BEPUL|FREE|БЕСПЛАТНО
+KUN QOLDI|=|DAYS LEFT|ДНЕЙ ОСТАЛОСЬ
+Kill yig‘ing va mukofot oling. Sizda:|=|Collect kills and claim rewards. You have:|Набирайте убийства и получайте награды. У вас:
+MAVSUM TUGADI|=|SEASON OVER|СЕЗОН ОКОНЧЕН
+MUZ BOSS|=|ICE BOSS|ЛЕДЯНОЙ БОСС
+OLOV BOSS|=|FIRE BOSS|ОГНЕННЫЙ БОСС
+TEMIR BOSS|=|IRON BOSS|ЖЕЛЕЗНЫЙ БОСС
+NEON SHAHAR|=|NEON CITY|НЕОНОВЫЙ ГОРОД
+QORLI SHAHAR|=|SNOW CITY|СНЕЖНЫЙ ГОРОД
+VULQON|=|VOLCANO|ВУЛКАН
+MUZ BO‘RONI|=|ICE STORM|ЛЕДЯНАЯ БУРЯ
+YANGI YIL MAVSUMI|=|NEW YEAR SEASON|НОВОГОДНИЙ СЕЗОН
+SEASON|MAVSUM|SEASON|СЕЗОН
+OCHIQ · BOSING|=|OPEN · TAP|ОТКРЫТ · НАЖМИ
+OCHIQ|=|OPEN|ОТКРЫТ
+Nik kamida 3 ta belgidan iborat bo‘lsin.|=|Nickname needs at least 3 characters.|Ник должен быть не короче 3 символов.
+YANGI NIK|=|NEW NICKNAME|НОВЫЙ НИК
+PLAYER ID ni nusxalang:|=|Copy your Player ID:|Скопируйте Player ID:
+NOT CONNECTED|ULANMAGAN|NOT CONNECTED|НЕ ПОДКЛЮЧЕН
+Player ID topilmadi|=|Player ID not found|Player ID не найден
+Javobdan Player ID topilmadi|=|No Player ID in the response|В ответе нет Player ID
+QAHramoni OCHILDI!|QAHRAMONI OCHILDI!|HERO UNLOCKED!|ГЕРОЙ ОТКРЫТ!
+QUVVAT bepul. Qolgan qahramonlarni valyuta orqali och.|=|QUVVAT is free. Unlock other heroes with currency.|QUVVAT бесплатный. Остальных открывайте за валюту.
+Saqlab bo‘lmadi. Brauzer xotirasi to‘lgan yoki yopiq.|=|Could not save. Browser storage is full or blocked.|Не удалось сохранить. Память браузера заполнена или закрыта.
+Server akkauntingizga ulanish uchun tokenni kiriting.|=|Enter your token to connect your server account.|Введите токен для подключения аккаунта.
+Token noto‘g‘ri|=|Wrong token|Неверный токен
+TOKEN KIRITILMAGAN|=|NO TOKEN ENTERED|ТОКЕН НЕ ВВЕДЁН
+TOKEN TOPILMADI|=|TOKEN NOT FOUND|ТОКЕН НЕ НАЙДЕН
+ACCOUNT TOKEN|AKKAUNT TOKENI|ACCOUNT TOKEN|ТОКЕН АККАУНТА
+ACCOUNT CONNECTED|AKKAUNT ULANDI|ACCOUNT CONNECTED|АККАУНТ ПОДКЛЮЧЕН
+ACCOUNT NOT CONNECTED|AKKAUNT ULANMAGAN|ACCOUNT NOT CONNECTED|АККАУНТ НЕ ПОДКЛЮЧЕН
+Session expired|Sessiya tugadi|Session expired|Сессия истекла
+Telegram kirish:|=|Telegram login:|Вход через Telegram:
+PLAYER PROFILE|O‘YINCHI PROFILI|PLAYER PROFILE|ПРОФИЛЬ ИГРОКА
+PLAYER|O‘YINCHI|PLAYER|ИГРОК
+GUEST|MEHMON|GUEST|ГОСТЬ
+COPIED|NUSXALANDI|COPIED|СКОПИРОВАНО
+SERVER TEKSHIRMOQDA...|=|CHECKING SERVER...|ПРОВЕРКА СЕРВЕРА...
+Stars to‘lovi hali ishga tushmagan. Tez kunda!|=|Stars payment is not live yet. Coming soon!|Оплата Stars пока не работает. Скоро!
+BAJARILDI|=|DONE|ВЫПОЛНЕНО
+OLINDI|=|CLAIMED|ПОЛУЧЕНО
+OLISH|=|CLAIM|ЗАБРАТЬ
+KIYILGAN|=|EQUIPPED|НАДЕТО
+KIYISH|=|EQUIP|НАДЕТЬ
+XP OLINDI|=|XP EARNED|ОПЫТ ПОЛУЧЕН
+ERTAGA KELING|=|COME BACK TOMORROW|ПРИХОДИТЕ ЗАВТРА
+KUNLIK SOVG‘A|=|DAILY GIFT|ЕЖЕДНЕВНЫЙ ПОДАРОК
+LEGEND TO‘PLAM: 3 qahramon|=|LEGEND PACK: 3 heroes|НАБОР LEGEND: 3 героя
+LEGEND OCHISH:|=|UNLOCK LEGEND:|ОТКРЫТЬ LEGEND:
+SIR OCHILDI: LEGENDA!|=|SECRET FOUND: LEGEND!|СЕКРЕТ РАСКРЫТ: ЛЕГЕНДА!
+HAFTALIK: 30 TA BOT|=|WEEKLY: 30 BOTS|НЕДЕЛЯ: 30 БОТОВ
+SKINLAR|=|SKINS|СКИНЫ
+QUROLLAR|=|WEAPONS|ОРУЖИЕ
+OLOVLI REJIM|=|FIRE MODE|ОГНЕННЫЙ РЕЖИМ
+DAVOM ET|=|CONTINUE|ПРОДОЛЖАЙ
+LEVEL UP!|DARAJA OSHDI!|LEVEL UP!|НОВЫЙ УРОВЕНЬ!
+XARITA:|=|MAP:|КАРТА:
+TELEGRAM STARS|=|=|=
+SOUND ON|OVOZ YOQIQ|SOUND ON|ЗВУК ВКЛ
+SOUND OFF|OVOZ O‘CHIQ|SOUND OFF|ЗВУК ВЫКЛ`.split("\n").forEach(l=>{const [k,...v]=l.split("|"),[uz,en,ru]=v.map(x=>x==="="?k:x);DICT[k]={uz,en,ru}});
+const trRe=new RegExp("(?<!\\p{L})(?:"+Object.keys(DICT).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?!\\p{L})","gu");
+tr=text=>String(text).replace(trRe,m=>DICT[m][lang]);
+const rawAlert=window.alert.bind(window);window.alert=m=>rawAlert(tr(m));
+const rawPrompt=window.prompt.bind(window);window.prompt=(m,d)=>rawPrompt(tr(m),d);
+const rawFill=ctx.fillText.bind(ctx);ctx.fillText=(t,...a)=>rawFill(tr(t),...a);
+translateNode(document.body);
 
 /* O‘YINNI ISHGA TUSHIRISH */
 loadProfile();
